@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>分數重開機：披薩實驗室 Pro 🍕✨</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFFDF7',
+            ink: '#1E293B',
+            coral: '#FF5A5F',
+            gold: '#FFB800',
+            mint: '#00C48C',
+            sky: '#3B82F6',
+            magic: '#8B5CF6',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Fredoka', 'system-ui', 'sans-serif'],
+            num: ['Fredoka', '"Noto Sans TC"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FFFDF7;
+      color: #1E293B;
+      font-family: "Noto Sans TC", "Fredoka", system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Duolingo 風格立體卡片 */
+    .game-card {
+      background: #FFFFFF;
+      border: 2.5px solid #E2E8F0;
+      box-shadow: 0 6px 0 #E2E8F0;
+      border-radius: 1.5rem;
+    }
+
+    /* Duolingo 風格立體按壓按鈕 */
+    .btn-3d {
+      border: 2px solid rgba(0,0,0,0.08);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      user-select: none;
+      cursor: pointer;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 transparent !important;
+    }
+    .btn-3d:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-coral { background: #FF5A5F; color: #fff; box-shadow: 0 5px 0 #D93B40; }
+    .btn-gold  { background: #FFB800; color: #1E293B; box-shadow: 0 5px 0 #D69600; }
+    .btn-mint  { background: #00C48C; color: #fff; box-shadow: 0 5px 0 #009B6E; }
+    .btn-sky   { background: #3B82F6; color: #fff; box-shadow: 0 5px 0 #2563EB; }
+    .btn-magic { background: #8B5CF6; color: #fff; box-shadow: 0 5px 0 #6D28D9; }
+    .btn-white { background: #FFFFFF; color: #1E293B; border: 2px solid #CBD5E1; box-shadow: 0 4px 0 #CBD5E1; }
+
+    /* 直式分數元件 (CSS Vertical Fraction) */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      margin: 0 0.2em;
+      font-family: "Fredoka", "Noto Sans TC", sans-serif;
+      font-weight: 700;
+      line-height: 1.05;
+    }
+    .frac > span:first-child {
+      padding: 0 0.28em 0.1em;
+      border-bottom: 3px solid currentColor;
+      min-width: 1.3em;
+      text-align: center;
+    }
+    .frac > span:last-child {
+      padding: 0.12em 0.28em 0;
+      min-width: 1.3em;
+      text-align: center;
+    }
+    .frac-sm { font-size: 1rem; }
+    .frac-sm > span:first-child { border-bottom-width: 2px; }
+    .frac-md { font-size: 1.35rem; }
+    .frac-lg { font-size: 2rem; }
+    .frac-xl { font-size: 2.75rem; }
+
+    .frac-input {
+      width: 2.8rem;
+      height: 2.35rem;
+      text-align: center;
+      font-family: "Fredoka", sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      border: 2.5px solid #3B82F6;
+      border-radius: 0.65rem;
+      background: #EFF6FF;
+      color: #1E293B;
+      outline: none;
+    }
+    .frac-input:focus {
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+    }
+
+    /* 動畫特效 */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .mascot-float { animation: floatSlow 2.8s ease-in-out infinite; }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .shake { animation: shakeAnim 0.4s ease; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .pop-in { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    /* 3D 倒數翻轉卡片特效 */
+    .flip-scene {
+      perspective: 700px;
+      display: inline-block;
+    }
+    .flip-card {
+      width: 92px;
+      height: 112px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+    .flip-card.is-flipped {
+      transform: rotateX(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 1.25rem;
+      border: 3px solid #8B5CF6;
+      background: #F5F3FF;
+      box-shadow: 0 5px 0 #DDD6FE;
+    }
+    .flip-face-back {
+      transform: rotateX(180deg);
+      border-color: #00C48C;
+      background: #ECFDF5;
+      box-shadow: 0 5px 0 #A7F3D0;
+    }
+
+    /* 交叉約分刪除線樣式 */
+    .slash-old {
+      position: relative;
+      color: #94A3B8;
+      font-size: 1.15rem;
+      margin-right: 4px;
+    }
+    .slash-old::after {
+      content: '';
+      position: absolute;
+      left: -3px;
+      right: -3px;
+      top: 50%;
+      height: 3px;
+      background: #FF5A5F;
+      transform: rotate(-25deg);
+    }
+    .cross-active {
+      background: #FEF3C7 !important;
+      border-color: #FFB800 !important;
+      box-shadow: 0 0 0 3px rgba(255, 184, 0, 0.35);
+    }
+
+    /* 披薩單片互動 */
+    .pizza-slice {
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+      transform-origin: 120px 120px;
+    }
+    .pizza-slice:hover { filter: brightness(1.06); }
+
+    /* 彩帶畫布 */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 彩帶噴發 Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 頂部 HUD 遊戲導覽列 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b-2 border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- 品牌 Logo -->
+      <div class="flex items-center gap-2">
+        <span class="text-2xl sm:text-3xl select-none">🍕</span>
+        <div>
+          <div class="font-black text-base sm:text-lg leading-tight text-slate-900 tracking-tight">
+            分數重開機：披薩實驗室 <span class="text-magic">Pro</span>
+          </div>
+          <div class="text-[11px] font-bold text-coral hidden sm:block">加減乘除完整版・動手切就懂！</div>
+        </div>
+      </div>
+
+      <!-- 狀態膠囊區：XP、連擊、音效、老師檢視 -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1 bg-amber-50 border-2 border-gold/60 px-2.5 py-1 rounded-full font-num font-bold text-sm text-amber-800">
+          <span>⭐</span><span id="hud-xp">0</span><span class="text-xs font-sans">XP</span>
+        </div>
+        <div class="flex items-center gap-1 bg-rose-50 border-2 border-coral/50 px-2.5 py-1 rounded-full font-num font-bold text-sm text-coral">
+          <span>🔥</span><span id="hud-streak">0</span>
+        </div>
+        <button id="btn-sound" onclick="toggleSound()" title="開關音效" class="btn-3d btn-white w-9 h-9 rounded-full flex items-center justify-center text-base">
+          🔊
+        </button>
+        <button onclick="openTeacherModal()" class="text-xs font-bold text-slate-500 hover:text-slate-800 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 transition">
+          👨‍🏫 老師檢視
+        </button>
+      </div>
+    </div>
+
+    <!-- 5 大關卡分頁列 -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 pb-2.5 flex gap-2 overflow-x-auto">
+      <button onclick="switchLevel(1)" id="tab-lvl-1" class="btn-3d flex-1 min-w-[108px] py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1">
+        <span>🍕</span><span>1.認識披薩</span>
+      </button>
+      <button onclick="switchLevel(2)" id="tab-lvl-2" class="btn-3d flex-1 min-w-[108px] py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1">
+        <span>⚡</span><span>2.約分通分</span>
+      </button>
+      <button onclick="switchLevel(3)" id="tab-lvl-3" class="btn-3d flex-1 min-w-[108px] py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1">
+        <span>🧱</span><span>3.加減特訓</span>
+      </button>
+      <button onclick="switchLevel(4)" id="tab-lvl-4" class="btn-3d flex-1 min-w-[116px] py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1">
+        <span>✨</span><span>4.乘除魔法</span>
+      </button>
+      <button onclick="switchLevel(5)" id="tab-lvl-5" class="btn-3d flex-1 min-w-[108px] py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1">
+        <span>🏆</span><span>5.終極亂鬥</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 戴墨鏡的吉祥物教練「阿分」浮動對話條 -->
+  <div class="max-w-5xl w-full mx-auto px-3 sm:px-5 pt-4">
+    <div class="bg-white border-2 border-slate-200 rounded-2xl p-3 sm:p-4 shadow-sm flex items-center gap-3 sm:gap-4">
+      <div id="mascot-svg-wrap" class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 mascot-float"></div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 mb-0.5">
+          <span class="px-2 py-0.5 rounded-md bg-gold/25 text-amber-900 font-black text-xs">教練阿分</span>
+          <span id="mascot-mood" class="text-xs font-bold text-slate-400">隨時待命</span>
+        </div>
+        <p id="mascot-speech" class="text-sm sm:text-base font-bold text-slate-800 leading-snug">
+          哈囉！歡迎來到披薩實驗室 Pro！這次連「分數乘除法」都加進來啦，不用死背公式，動手玩就懂！
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主舞台內容區 -->
+  <main class="max-w-5xl w-full mx-auto px-3 sm:px-5 py-5 flex-1 space-y-6 pb-16">
+
+    <!-- ========================================================= -->
+    <!-- 關卡 1：認識披薩與等值分數 -->
+    <!-- ========================================================= -->
+    <section id="level-1" class="space-y-5">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchSub(1, 1)" id="sub-1-1" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">🍕 1. 互動披薩切片</button>
+        <button onclick="switchSub(1, 2)" id="sub-1-2" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">⚖️ 2. 比大小透視鏡</button>
+        <button onclick="switchSub(1, 3)" id="sub-1-3" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">⚡ 3. 等值分數雷射機</button>
+      </div>
+
+      <!-- 1.1 互動披薩切片 -->
+      <div id="panel-1-1" class="game-card p-5 sm:p-7 space-y-6 pop-in">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div class="flex flex-col items-center">
+            <div class="text-xs font-bold text-coral bg-rose-50 px-3 py-1 rounded-full mb-2">👆 直接點披薩上的每一片來拿取 / 放回！</div>
+            <div id="l1-pizza-wrap" class="w-60 h-60 sm:w-64 sm:h-64 select-none"></div>
+          </div>
+          <div class="space-y-5">
+            <div class="bg-cream border-2 border-slate-200 rounded-2xl p-5 flex items-center justify-around">
+              <div class="text-center">
+                <div class="text-xs font-bold text-slate-400 mb-1">現在的分數</div>
+                <div class="text-coral"><span class="frac frac-xl"><span id="l1-num">0</span><span id="l1-den">4</span></span></div>
+              </div>
+              <div class="text-left space-y-1.5 max-w-[180px]">
+                <div class="text-sm font-bold text-slate-700">白話翻譯機：</div>
+                <div id="l1-plain" class="text-base font-black text-slate-900 leading-snug">平均切成 4 份，拿走 0 份</div>
+              </div>
+            </div>
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-slate-700">🔪 調整分母（切幾塊）：</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="changeL1Den(-1)" class="btn-3d btn-white w-9 h-9 rounded-xl font-black text-lg">−</button>
+                  <span id="l1-den-badge" class="font-num font-black text-xl w-8 text-center text-sky">4</span>
+                  <button onclick="changeL1Den(1)" class="btn-3d btn-white w-9 h-9 rounded-xl font-black text-lg">+</button>
+                </div>
+              </div>
+              <input id="l1-den-slider" type="range" min="1" max="12" value="4" oninput="setL1Den(this.value)" class="w-full accent-coral cursor-pointer">
+            </div>
+          </div>
+        </div>
+        <div class="border-t-2 border-slate-100 pt-5 space-y-3">
+          <div class="font-black text-base text-slate-800">🎯 動手做任務（完成自動給 ⭐ XP！）</div>
+          <div id="l1-missions" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- 1.2 比大小透視鏡 -->
+      <div id="panel-1-2" class="hidden game-card p-5 sm:p-7 space-y-6 pop-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-black text-sky bg-blue-50 px-2.5 py-1 rounded-full">第 <span id="cmp-idx">1</span> / 4 題</span>
+            <h2 class="text-xl font-black text-slate-900 mt-1">哪一邊比較大？</h2>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+          <div class="bg-cream border-2 border-slate-200 rounded-2xl p-4 flex flex-col items-center gap-3">
+            <div id="cmp-vis-left" class="w-36 h-36"></div>
+            <div id="cmp-frac-left" class="text-coral"></div>
+          </div>
+          <div class="flex flex-col items-center gap-3">
+            <div class="flex gap-2.5">
+              <button onclick="checkCmp('>')" class="btn-3d btn-sky w-14 h-14 rounded-2xl font-num font-black text-2xl">&gt;</button>
+              <button onclick="checkCmp('=')" class="btn-3d btn-gold w-14 h-14 rounded-2xl font-num font-black text-2xl">=</button>
+              <button onclick="checkCmp('<')" class="btn-3d btn-coral w-14 h-14 rounded-2xl font-num font-black text-2xl">&lt;</button>
+            </div>
+            <button onclick="toggleOverlayProof()" class="btn-3d btn-white px-4 py-2 rounded-xl text-xs font-bold text-magic">👀 疊起來看！</button>
+          </div>
+          <div class="bg-cream border-2 border-slate-200 rounded-2xl p-4 flex flex-col items-center gap-3">
+            <div id="cmp-vis-right" class="w-36 h-36"></div>
+            <div id="cmp-frac-right" class="text-sky"></div>
+          </div>
+        </div>
+        <!-- 半透明圓餅重疊透視鏡 -->
+        <div id="cmp-overlay-box" class="hidden bg-purple-50 border-2 border-magic/40 rounded-2xl p-4 flex flex-col items-center gap-2 pop-in">
+          <div class="text-xs font-black text-magic">✨ 半透明圓餅重疊比較（橘紅 vs 藍色，誰蓋過誰一眼看穿！）</div>
+          <div id="cmp-overlay-svg" class="w-40 h-40"></div>
+        </div>
+        <div id="cmp-feedback" class="hidden rounded-2xl p-4 font-bold text-center"></div>
+      </div>
+
+      <!-- 1.3 等值分數雷射機 -->
+      <div id="panel-1-3" class="hidden game-card p-5 sm:p-7 space-y-6 pop-in">
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-black text-slate-900">⚡ 等值分數雷射機</h2>
+              <p class="text-sm text-slate-500 font-medium">發射雷射線把 1/2 披薩細切，觀察吃到的總面積有沒有變！</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="setEquivMult(1)" id="eq-m-1" class="btn-3d btn-magic px-3.5 py-2 rounded-xl font-bold text-sm">原本 1/2</button>
+              <button onclick="setEquivMult(2)" id="eq-m-2" class="btn-3d btn-white px-3.5 py-2 rounded-xl font-bold text-sm">⚡ 切 2 倍</button>
+              <button onclick="setEquivMult(4)" id="eq-m-4" class="btn-3d btn-white px-3.5 py-2 rounded-xl font-bold text-sm">⚡ 切 4 倍</button>
+            </div>
+          </div>
+          <div class="bg-cream border-2 border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-center gap-6">
+            <div id="equiv-pizza-wrap" class="w-40 h-40"></div>
+            <div id="equiv-eq-text" class="text-center sm:text-left text-slate-800"></div>
+          </div>
+        </div>
+        <div class="border-t-2 border-slate-100 pt-5 space-y-4">
+          <h3 class="font-black text-base text-slate-800">🧩 變身填空挑戰（第 <span id="eqq-idx">1</span> / 2 題）</h3>
+          <div id="eqq-stage" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 flex flex-col items-center gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 關卡 2：約分瘦身房與通分對齊機 -->
+    <!-- ========================================================= -->
+    <section id="level-2" class="hidden space-y-5">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchSub(2, 1)" id="sub-2-1" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">⚡ 1. 約分瘦身房</button>
+        <button onclick="switchSub(2, 2)" id="sub-2-2" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">🧩 2. 通分抓包與對齊</button>
+      </div>
+
+      <!-- 2.1 約分瘦身房 -->
+      <div id="panel-2-1" class="game-card p-5 sm:p-7 space-y-6 pop-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-black text-magic bg-purple-50 px-2.5 py-1 rounded-full">第 <span id="red-idx">1</span> / 4 題</span>
+            <h2 class="text-xl font-black text-slate-900 mt-1">⚡ 約分瘦身房</h2>
+            <p class="text-sm text-slate-500 font-medium">按下方按鈕一步步幫分數「瘦身」到最簡分數！</p>
+          </div>
+          <button onclick="toggleFactorRadar()" class="btn-3d btn-white px-3.5 py-2 rounded-xl text-xs font-bold text-sky">📡 公因數雷達</button>
+        </div>
+        <div id="red-card-inner" class="bg-cream border-2 border-slate-200 rounded-2xl p-5 space-y-4">
+          <div id="red-history" class="flex flex-wrap items-center justify-center gap-2 text-lg font-bold text-slate-700"></div>
+          <div id="red-bar" class="w-full max-w-lg mx-auto h-14"></div>
+        </div>
+        <div id="factor-radar" class="hidden bg-blue-50 border-2 border-sky/40 rounded-2xl p-4 space-y-2 text-sm pop-in">
+          <div class="font-black text-sky">📡 公因數雷達（金色是共同因數！）</div>
+          <div id="radar-content" class="space-y-1.5"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="tryReduce(2)" class="btn-3d btn-sky px-6 py-3 rounded-2xl font-num font-black text-xl">÷ 2</button>
+          <button onclick="tryReduce(3)" class="btn-3d btn-magic px-6 py-3 rounded-2xl font-num font-black text-xl">÷ 3</button>
+          <button onclick="tryReduce(5)" class="btn-3d btn-gold px-6 py-3 rounded-2xl font-num font-black text-xl">÷ 5</button>
+          <button onclick="tryReduce(7)" class="btn-3d btn-coral px-6 py-3 rounded-2xl font-num font-black text-xl">÷ 7</button>
+        </div>
+        <div id="red-done-bar" class="hidden bg-emerald-50 border-2 border-mint rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 pop-in">
+          <div class="font-black text-emerald-800">🎉 瘦身成功！已經是最簡分數啦！</div>
+          <button onclick="nextReduceQ()" class="btn-3d btn-mint px-5 py-2 rounded-xl font-bold text-sm">下一題 ➔</button>
+        </div>
+      </div>
+
+      <!-- 2.2 通分抓包與對齊 -->
+      <div id="panel-2-2" class="hidden game-card p-5 sm:p-7 space-y-6 pop-in">
+        <div class="bg-amber-50 border-2 border-gold rounded-2xl p-5 space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-gold text-slate-900 font-black text-xs">🚨 迷思抓包</span>
+            <h3 class="font-black text-base sm:text-lg text-slate-900">
+              <span class="frac frac-sm"><span>1</span><span>2</span></span> + <span class="frac frac-sm"><span>1</span><span>3</span></span> = <span class="frac frac-sm text-coral"><span>2</span><span>5</span></span> 對嗎？
+            </h3>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="answerMyth(true)" class="btn-3d btn-white px-4 py-2 rounded-xl font-bold text-sm">對吧？上下各自加</button>
+            <button onclick="answerMyth(false)" class="btn-3d btn-mint px-4 py-2 rounded-xl font-bold text-sm">錯！絕對不行</button>
+          </div>
+          <div id="myth-reveal" class="hidden space-y-3 bg-white rounded-xl p-4 border-2 border-amber-200 pop-in">
+            <div class="font-black text-coral text-sm">🚨 抓包！你看色條：2/5 竟然比原本的 1/2 還要短！越加越少太扯啦！</div>
+            <div class="space-y-2 max-w-md">
+              <div class="flex items-center gap-3"><span class="w-10 text-right font-bold text-xs text-sky">1/2</span><div id="myth-bar-1" class="flex-1 h-7"></div></div>
+              <div class="flex items-center gap-3"><span class="w-10 text-right font-bold text-xs text-coral">2/5</span><div id="myth-bar-2" class="flex-1 h-7"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <span class="text-xs font-black text-sky bg-blue-50 px-2.5 py-1 rounded-full">第 <span id="cd-idx">1</span> / 3 組</span>
+            <h2 class="text-xl font-black text-slate-900 mt-1">🧩 通分對齊機</h2>
+            <p class="text-sm text-slate-500 font-medium">先選共同分母，再輸入通分後的分子，看色條即時對齊！</p>
+          </div>
+          <div id="cd-stage" class="bg-cream border-2 border-slate-200 rounded-2xl p-5 space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 關卡 3：分數加減法工作台 -->
+    <!-- ========================================================= -->
+    <section id="level-3" class="hidden space-y-5">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchSub(3, 1)" id="sub-3-1" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">🧱 1. 同分母暖身</button>
+        <button onclick="switchSub(3, 2)" id="sub-3-2" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">🛠️ 2. 異分母三步驟</button>
+        <button onclick="switchSub(3, 3)" id="sub-3-3" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">🔪 3. 切開 1 減分數</button>
+      </div>
+
+      <div id="panel-3-1" class="game-card p-5 sm:p-7 space-y-6 pop-in">
+        <span class="text-xs font-black text-mint bg-emerald-50 px-2.5 py-1 rounded-full">第 <span id="same-idx">1</span> / 2 題</span>
+        <div id="same-stage" class="bg-cream border-2 border-slate-200 rounded-2xl p-5 space-y-5"></div>
+      </div>
+
+      <div id="panel-3-2" class="hidden game-card p-5 sm:p-7 space-y-6 pop-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-black text-sky bg-blue-50 px-2.5 py-1 rounded-full">第 <span id="diff-idx">1</span> / 3 題</span>
+            <h2 class="text-xl font-black text-slate-900 mt-1">🛠️ 異分母加減三步驟</h2>
+          </div>
+          <div id="diff-problem-title" class="text-slate-900"></div>
+        </div>
+        <div id="diff-stage" class="space-y-4"></div>
+      </div>
+
+      <div id="panel-3-3" class="hidden game-card p-5 sm:p-7 space-y-6 pop-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-black text-coral bg-rose-50 px-2.5 py-1 rounded-full">第 <span id="whole-idx">1</span> / 2 題</span>
+            <h2 class="text-xl font-black text-slate-900 mt-1">🔪 整數減分數：把 1 切開！</h2>
+          </div>
+          <div id="whole-problem-title" class="text-slate-900"></div>
+        </div>
+        <div id="whole-stage" class="bg-cream border-2 border-slate-200 rounded-2xl p-5 space-y-5 text-center"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 關卡 4：分數乘除魔法工廠 ✨ (本次升級主打！) -->
+    <!-- ========================================================= -->
+    <section id="level-4" class="hidden space-y-5">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchSub(4, 1)" id="sub-4-1" class="btn-3d px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm">🍫 1. 巧克力疊圖</button>
+        <button onclick="switchSub(4, 2)" id="sub-4-2" class="btn-3d px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm">✂️ 2. 交叉約分超能力</button>
+        <button onclick="switchSub(4, 3)" id="sub-4-3" class="btn-3d px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm">🍕 3. 披薩分人揭秘</button>
+        <button onclick="switchSub(4, 4)" id="sub-4-4" class="btn-3d px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm">🤸 4. 倒數翻轉工作台</button>
+      </div>
+
+      <!-- 4.1 巧克力疊圖實驗室 + 披薩倍增器 -->
+      <div id="panel-4-1" class="game-card p-5 sm:p-7 space-y-6 pop-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black text-slate-900">🍫 巧克力疊圖實驗室</h2>
+            <p class="text-sm text-slate-500 font-medium">親眼看看「分數 × 分數」為什麼是分子乘分子、分母乘分母！</p>
+          </div>
+          <!-- 題組切換 -->
+          <div class="flex flex-wrap gap-1.5" id="grid-q-btns"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center bg-cream border-2 border-slate-200 rounded-2xl p-5">
+          <!-- 左：互動面積網格 SVG -->
+          <div class="flex flex-col items-center gap-3">
+            <div id="mul-grid-svg" class="w-60 h-60 sm:w-64 sm:h-64"></div>
+            <div class="flex flex-wrap justify-center gap-2">
+              <button onclick="setMulGridStep(1)" id="mg-btn-1" class="btn-3d btn-gold px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm">步驟 1：直切（黃色）</button>
+              <button onclick="setMulGridStep(2)" id="mg-btn-2" class="btn-3d btn-sky px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm">步驟 2：橫切疊上（藍→綠！）</button>
+            </div>
+          </div>
+
+          <!-- 右：動態原理說明 -->
+          <div id="mul-grid-info" class="space-y-4"></div>
+        </div>
+
+        <!-- 加碼：披薩倍增器 (分數 × 整數) -->
+        <div class="border-t-2 border-slate-100 pt-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-black text-base text-slate-800">🍕 加碼：披薩倍增器（分數 × 整數）</h3>
+              <p class="text-xs sm:text-sm text-slate-500 font-medium">看看 <span class="frac frac-sm"><span>2</span><span>5</span></span> × 3：每一份的大小（分母 5）不變，只是變成 3 份！</p>
+            </div>
+            <button onclick="togglePizzaMultDemo()" id="btn-pm-demo" class="btn-3d btn-coral px-4 py-2 rounded-xl font-bold text-xs sm:text-sm">✨ 按我倍增 × 3！</button>
+          </div>
+          <div id="pizza-mult-stage" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-center gap-4"></div>
+        </div>
+      </div>
+
+      <!-- 4.2 交叉約分超能力 -->
+      <div id="panel-4-2" class="hidden game-card p-5 sm:p-7 space-y-6 pop-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-black text-magic bg-purple-50 px-2.5 py-1 rounded-full">第 <span id="cross-idx">1</span> / 4 題</span>
+            <h2 class="text-xl font-black text-slate-900 mt-1">✂️ 交叉約分超能力（先瘦身再相乘）</h2>
+            <p class="text-sm text-slate-500 font-medium">點選對角組合，先用剪刀把大數字劃掉變小，算起來超輕鬆！</p>
+          </div>
+          <button onclick="resetCrossQ()" class="btn-3d btn-white px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600">↺ 重來本題</button>
+        </div>
+
+        <!-- 算式展示區 -->
+        <div id="cross-stage" class="bg-cream border-2 border-slate-200 rounded-2xl p-5 space-y-5">
+          <!-- 對角選擇按鈕 -->
+          <div class="flex flex-wrap justify-center gap-2">
+            <button onclick="selectCrossPair('A')" id="cp-btn-A" class="btn-3d btn-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm">✂️ 選「左上 ↘ 右下」</button>
+            <button onclick="selectCrossPair('B')" id="cp-btn-B" class="btn-3d btn-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm">✂️ 選「右上 ↙ 左下」</button>
+          </div>
+
+          <!-- 超大直式分數乘法 -->
+          <div id="cross-eq-display" class="flex flex-wrap items-center justify-center gap-4 text-slate-900"></div>
+
+          <!-- 瘦身剪刀按鈕 -->
+          <div id="cross-div-bar" class="hidden flex flex-wrap items-center justify-center gap-2 bg-amber-50 border-2 border-gold/60 rounded-xl p-3 pop-in">
+            <span class="text-xs font-black text-amber-900 mr-1">剪刀同時除以：</span>
+            <button onclick="applyCrossDiv(2)" class="btn-3d btn-sky px-4 py-1.5 rounded-xl font-num font-black text-base">÷ 2</button>
+            <button onclick="applyCrossDiv(3)" class="btn-3d btn-magic px-4 py-1.5 rounded-xl font-num font-black text-base">÷ 3</button>
+            <button onclick="applyCrossDiv(4)" class="btn-3d btn-coral px-4 py-1.5 rounded-xl font-num font-black text-base">÷ 4</button>
+            <button onclick="applyCrossDiv(5)" class="btn-3d btn-gold px-4 py-1.5 rounded-xl font-num font-black text-base">÷ 5</button>
+          </div>
+
+          <!-- 作答區 -->
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2 border-t-2 border-dashed border-slate-200">
+            <span class="font-black text-base text-slate-700">最後答案 =</span>
+            <span class="frac frac-md">
+              <span><input id="cross-ans-n" type="number" class="frac-input" placeholder="?"></span>
+              <span><input id="cross-ans-d" type="number" class="frac-input" placeholder="?"></span>
+            </span>
+            <button onclick="checkCrossAns()" class="btn-3d btn-mint px-6 py-2.5 rounded-xl font-bold text-sm">送出答案</button>
+          </div>
+          <div id="cross-fb" class="hidden rounded-xl p-3 font-bold text-sm text-center"></div>
+        </div>
+      </div>
+
+      <!-- 4.3 披薩分人視覺化（理解除法與倒數） -->
+      <div id="panel-4-3" class="hidden game-card p-5 sm:p-7 space-y-6 pop-in">
+        <!-- 演示 A：包含除 -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-black text-slate-900">🍕 披薩分人視覺化（除法是什麼？）</h2>
+              <p class="text-sm text-slate-500 font-medium">「2 個披薩，每人吃 <span class="frac frac-sm"><span>1</span><span>2</span></span> 個，可以分給幾個人？」</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="runDivDemoA()" class="btn-3d btn-coral px-4 py-2 rounded-xl font-bold text-sm">🔪 切開分發！</button>
+              <button onclick="runDivDemoSame()" class="btn-3d btn-sky px-4 py-2 rounded-xl font-bold text-sm">看 3/4 ÷ 1/4</button>
+            </div>
+          </div>
+          <div id="div-demo-stage" class="bg-cream border-2 border-slate-200 rounded-2xl p-5 text-center space-y-4"></div>
+        </div>
+
+        <!-- 演示 B：為什麼除變乘要倒數？ -->
+        <div class="border-t-2 border-slate-100 pt-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-lg text-slate-900">🔮 終極揭秘：為什麼「除變乘」要倒數？</h3>
+            <button onclick="toggleDivSecret()" id="btn-div-secret" class="btn-3d btn-magic px-4 py-2 rounded-xl font-bold text-sm">✨ 揭開魔法秘密！</button>
+          </div>
+          <div id="div-secret-box" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 pop-in">
+            <div class="bg-blue-50 border-2 border-sky/40 rounded-2xl p-4 space-y-2">
+              <div class="text-xs font-black text-sky">方法 1：先通分，再直接數有幾份</div>
+              <div class="text-base font-black text-slate-800 leading-loose">
+                <span class="frac frac-sm"><span>1</span><span>2</span></span> ÷ <span class="frac frac-sm"><span>1</span><span>3</span></span>
+                = <span class="frac frac-sm text-sky"><span>3</span><span>6</span></span> ÷ <span class="frac frac-sm text-coral"><span>2</span><span>6</span></span>
+                = 3 ÷ 2 = <span class="frac frac-sm text-mint"><span>3</span><span>2</span></span>
+              </div>
+              <p class="text-xs font-bold text-slate-600">因為大家都是「六分之一」，直接看 3 份裡面有幾個 2 份！</p>
+            </div>
+            <div class="bg-purple-50 border-2 border-magic/40 rounded-2xl p-4 space-y-2">
+              <div class="text-xs font-black text-magic">方法 2：除變乘＋後面翻跟斗（倒數）</div>
+              <div class="text-base font-black text-slate-800 leading-loose">
+                <span class="frac frac-sm"><span>1</span><span>2</span></span> ÷ <span class="frac frac-sm"><span>1</span><span>3</span></span>
+                = <span class="frac frac-sm"><span>1</span><span>2</span></span> × <span class="frac frac-sm text-magic"><span>3</span><span>1</span></span>
+                = <span class="frac frac-sm text-mint"><span>3</span><span>2</span></span>
+              </div>
+              <p class="text-xs font-bold text-slate-600">結果一模一樣！而且不用每次都辛苦通分，超快！</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4.4 倒數翻轉工作台（3D 翻轉動畫 + 實戰） -->
+      <div id="panel-4-4" class="hidden game-card p-5 sm:p-7 space-y-6 pop-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-black text-mint bg-emerald-50 px-2.5 py-1 rounded-full">第 <span id="flip-idx">1</span> / 5 題</span>
+            <h2 class="text-xl font-black text-slate-900 mt-1">🤸 倒數翻轉工作台</h2>
+            <p class="text-sm text-slate-500 font-medium">步驟 1：先按翻轉魔法把除號後面翻跟斗 → 步驟 2：算出最簡分數！</p>
+          </div>
+        </div>
+
+        <div class="bg-cream border-2 border-slate-200 rounded-2xl p-6 space-y-6 text-center">
+          <!-- 3D 翻轉主舞台 -->
+          <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+            <!-- 第一個分數（不動） -->
+            <div class="w-[92px] h-[112px] rounded-2xl border-3 border-sky bg-blue-50 shadow-[0_5px_0_#BFDBFE] flex items-center justify-center">
+              <div id="flip-left-frac" class="text-sky"></div>
+            </div>
+
+            <!-- 運算符號 ÷ -> × -->
+            <div id="flip-op-badge" class="w-12 h-12 rounded-full bg-coral text-white font-num font-black text-3xl flex items-center justify-center shadow-md transition-all duration-300">
+              ÷
+            </div>
+
+            <!-- 第二個分數（3D 翻轉卡片） -->
+            <div class="flip-scene">
+              <div id="flip-card-el" class="flip-card">
+                <div class="flip-face">
+                  <div id="flip-right-front" class="text-magic"></div>
+                </div>
+                <div class="flip-face flip-face-back">
+                  <div id="flip-right-back" class="text-mint"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 步驟 1 按鈕 -->
+          <div>
+            <button id="btn-do-flip" onclick="triggerFlipMagic()" class="btn-3d btn-magic px-6 py-3 rounded-2xl font-black text-base">
+              🤸 施展翻轉魔法（除變乘＋後面翻跟斗！）
+            </button>
+          </div>
+
+          <!-- 步驟 2 輸入區（翻轉後解鎖） -->
+          <div id="flip-step2" class="hidden space-y-4 pt-4 border-t-2 border-dashed border-slate-200 pop-in">
+            <div class="text-sm font-black text-emerald-700">✨ 魔法生效！現在變成乘法了，填入最簡分數答案吧：</div>
+            <div class="flex items-center justify-center gap-3">
+              <span class="frac frac-md">
+                <span><input id="flip-ans-n" type="number" class="frac-input" placeholder="?"></span>
+                <span><input id="flip-ans-d" type="number" class="frac-input" placeholder="?"></span>
+              </span>
+              <button onclick="checkFlipAns()" class="btn-3d btn-mint px-6 py-2.5 rounded-xl font-bold text-sm">送出答案</button>
+            </div>
+            <div id="flip-fb" class="hidden rounded-xl p-3 font-bold text-sm"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 關卡 5：終極綜合大亂鬥 & 戰報 -->
+    <!-- ========================================================= -->
+    <section id="level-5" class="hidden space-y-5">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchSub(5, 1)" id="sub-5-1" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">🏆 1. 綜合測驗競技場</button>
+        <button onclick="switchSub(5, 2)" id="sub-5-2" class="btn-3d px-4 py-2 rounded-xl font-bold text-sm">🏅 2. 9 枚徽章 ＆ 戰報卡</button>
+      </div>
+
+      <!-- 5.1 綜合測驗（基礎 6 題 / 全能 10 題） -->
+      <div id="panel-5-1" class="game-card p-5 sm:p-7 space-y-5 pop-in">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex gap-2 bg-slate-100 p-1 rounded-xl">
+            <button onclick="setQuizMode('basic')" id="qm-basic" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black bg-white text-mint shadow-sm">🌱 基礎挑戰 (6題)</button>
+            <button onclick="setQuizMode('pro')" id="qm-pro" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black text-slate-500">🔥 全能大亂鬥 (10題)</button>
+          </div>
+          <div class="text-sm font-black text-mint">進度：<span id="q5-score">0</span> / <span id="q5-total">6</span></div>
+        </div>
+
+        <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+          <div id="q5-bar" class="h-full bg-mint transition-all duration-300 rounded-full" style="width: 0%"></div>
+        </div>
+
+        <div id="q5-stage" class="bg-cream border-2 border-slate-200 rounded-2xl p-5 sm:p-6 space-y-5"></div>
+      </div>
+
+      <!-- 5.2 9 枚技能徽章 + 下課 30 秒回顧戰報 -->
+      <div id="panel-5-2" class="hidden space-y-6 pop-in">
+        <div class="game-card p-5 sm:p-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-black text-slate-900">🏅 我的 9 枚分數技能徽章</h2>
+              <p class="text-sm text-slate-500 font-medium">闖關自動解鎖！也可以和老師確認後手動點亮。</p>
+            </div>
+            <span id="badge-count" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-black text-sm">0 / 9 枚</span>
+          </div>
+          <div id="badge-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- 下課 30 秒回顧戰報 -->
+        <div class="game-card p-5 sm:p-7 space-y-5">
+          <div>
+            <h2 class="text-xl font-black text-slate-900">💬 下課 30 秒回顧戰報</h2>
+            <p class="text-sm text-slate-500 font-medium">點選你的想法並拉動信心滑桿，產生一張可以截圖給老師的戰報卡！</p>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <div class="font-bold text-sm text-slate-700 mb-2">1. 今天學會最有成就感的是？</div>
+              <div class="flex flex-wrap gap-2" id="exit-q1"></div>
+            </div>
+            <div>
+              <div class="font-bold text-sm text-slate-700 mb-2">2. 哪裡還覺得有點卡卡？</div>
+              <div class="flex flex-wrap gap-2" id="exit-q2"></div>
+            </div>
+            <div>
+              <div class="flex justify-between font-bold text-sm text-slate-700 mb-1">
+                <span>3. 明天自己算的信心指數：</span>
+                <span id="exit-conf-val" class="text-magic font-black">80% 😎</span>
+              </div>
+              <input id="exit-conf-slider" type="range" min="10" max="100" step="10" value="80" oninput="updateExitConf(this.value)" class="w-full accent-magic cursor-pointer">
+            </div>
+          </div>
+
+          <div id="exit-summary" class="hidden bg-gradient-to-br from-amber-50 via-white to-purple-50 border-3 border-magic/50 rounded-2xl p-5 space-y-2 shadow-sm pop-in">
+            <div class="flex items-center justify-between">
+              <span class="font-black text-magic text-base">📸 分數實驗室 Pro・今日學習戰報卡</span>
+              <span class="text-xs font-bold text-slate-400">可截圖給老師</span>
+            </div>
+            <div id="exit-summary-body" class="text-sm font-bold text-slate-800 space-y-1.5 pt-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 👨‍🏫 老師檢視彈窗 Modal -->
+  <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border-2 border-slate-200 rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-6 space-y-4 shadow-xl pop-in">
+      <div class="flex items-center justify-between">
+        <h3 class="font-black text-lg text-slate-900">👨‍🏫 老師檢視面板（9 項能力檢核）</h3>
+        <button onclick="closeTeacherModal()" class="text-slate-400 hover:text-slate-700 font-black text-xl">✕</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-2xl p-3 text-xs font-bold">
+        <div><div class="text-slate-400">累積 XP</div><div id="tm-xp" class="text-lg font-black text-amber-600">0</div></div>
+        <div><div class="text-slate-400">點亮徽章</div><div id="tm-badges" class="text-lg font-black text-mint">0/9</div></div>
+        <div><div class="text-slate-400">全能測驗</div><div id="tm-quiz" class="text-lg font-black text-sky">0/10</div></div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-xs font-black text-slate-500">勾選學生已能「獨立完成」的能力（與學生徽章同步）：</div>
+        <div id="tm-checklist" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+      </div>
+      <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+        <button onclick="resetAllProgress()" class="btn-3d btn-coral px-4 py-2 rounded-xl text-xs font-bold">重設所有進度</button>
+        <button onclick="closeTeacherModal()" class="btn-3d btn-white px-4 py-2 rounded-xl text-xs font-bold">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. 全域狀態與 localStorage
+       ========================================================================= */
+    const STORE_KEY = 'pizza_fraction_lab_pro_v2';
+    const defaultState = {
+      xp: 0,
+      streak: 0,
+      soundOn: true,
+      badges: new Array(9).fill(false),
+      l1Missions: [false, false, false],
+      quizBasicDone: new Array(6).fill(false),
+      quizProDone: new Array(10).fill(false),
+    };
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORE_KEY));
+        if (s && typeof s.xp === 'number' && Array.isArray(s.badges) && s.badges.length === 9) {
+          return { ...defaultState, ...s };
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-xp').textContent = state.xp;
+      document.getElementById('hud-streak').textContent = state.streak;
+      document.getElementById('btn-sound').textContent = state.soundOn ? '🔊' : '🔇';
+    }
+
+    function addXP(amount, msg, mood = 'happy') {
+      state.xp += amount;
+      state.streak += 1;
+      saveState();
+      if (msg) setMascot(msg, `超強！+${amount} XP`, mood);
+    }
+
+    function unlockBadge(idx) {
+      if (!state.badges[idx]) {
+        state.badges[idx] = true;
+        saveState();
+        renderBadges();
+      }
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    /* =========================================================================
+       2. Web Audio API 合成音效 (pop, chime, whoosh, fanfare, boop)
+       ========================================================================= */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSFX(type) {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (type === 'pop') {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(740, now + 0.07);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.08);
+      } else if (type === 'whoosh') {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.32);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.35);
+      } else if (type === 'chime') {
+        [523.25, 659.25, 783.99].forEach((f, i) => {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.065);
+          g.gain.setValueAtTime(0.14, now + i * 0.065);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.24);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now + i * 0.065); osc.stop(now + i * 0.065 + 0.25);
+        });
+      } else if (type === 'fanfare') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.085);
+          g.gain.setValueAtTime(0.16, now + i * 0.085);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.085 + 0.34);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(now + i * 0.085); osc.stop(now + i * 0.085 + 0.35);
+        });
+      } else if (type === 'boop') {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.linearRampToValueAtTime(175, now + 0.14);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.16);
+      }
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      saveState();
+      if (state.soundOn) playSFX('pop');
+    }
+
+    /* =========================================================================
+       3. 彩帶噴發動畫
+       ========================================================================= */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let particles = [], confettiRunning = false;
+    function resizeConfetti() { confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function fireConfetti() {
+      const colors = ['#FF5A5F', '#FFB800', '#00C48C', '#3B82F6', '#8B5CF6'];
+      for (let i = 0; i < 65; i++) {
+        particles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 220,
+          y: window.innerHeight * 0.35,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 1.2) * 12,
+          size: Math.random() * 7 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.3,
+          life: 1
+        });
+      }
+      if (!confettiRunning) { confettiRunning = true; animateConfetti(); }
+    }
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.vy += 0.32; p.rot += p.vrot; p.life -= 0.015;
+        cCtx.save(); cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.translate(p.x, p.y); cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color; cCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.65);
+        cCtx.restore();
+      });
+      particles = particles.filter(p => p.life > 0);
+      if (particles.length > 0) requestAnimationFrame(animateConfetti);
+      else { confettiRunning = false; cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); }
+    }
+
+    /* =========================================================================
+       4. 阿分教練 SVG (三種表情：normal / happy / think) & 導覽切換
+       ========================================================================= */
+    function renderMascotSVG(expr = 'normal') {
+      const mouth = expr === 'happy'
+        ? `<path d="M40 48 Q50 60 60 48 Z" fill="#FF5A5F" stroke="#1E293B" stroke-width="2.5"/>`
+        : expr === 'think'
+        ? `<line x1="43" y1="51" x2="57" y2="49" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>`
+        : `<path d="M43 49 Q50 55 57 49" fill="none" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>`;
+      const sparkle = expr === 'happy'
+        ? `<text x="76" y="22" font-size="18">✨</text>`
+        : expr === 'think'
+        ? `<text x="76" y="22" font-size="16">🤔</text>` : '';
+      document.getElementById('mascot-svg-wrap').innerHTML = `
+        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm">
+          <path d="M12 24 Q50 4 88 24 L50 92 Z" fill="#F59E0B" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M20 30 Q50 15 80 30 L50 86 Z" fill="#FDE047"/>
+          <circle cx="40" cy="56" r="5" fill="#FF5A5F"/>
+          <circle cx="62" cy="54" r="4.5" fill="#FF5A5F"/>
+          <circle cx="50" cy="72" r="5" fill="#FF5A5F"/>
+          <rect x="28" y="30" width="19" height="11" rx="3" fill="#1E293B"/>
+          <rect x="53" y="30" width="19" height="11" rx="3" fill="#1E293B"/>
+          <line x1="47" y1="34" x2="53" y2="34" stroke="#1E293B" stroke-width="3"/>
+          <line x1="31" y1="33" x2="36" y2="38" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+          <line x1="56" y1="33" x2="61" y2="38" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+          ${mouth}
+          ${sparkle}
+        </svg>`;
+    }
+
+    function setMascot(text, moodText = '阿分陪你算', expr = 'normal') {
+      document.getElementById('mascot-speech').textContent = text;
+      document.getElementById('mascot-mood').textContent = moodText;
+      renderMascotSVG(expr);
+    }
+
+    function fracHTML(n, d, sizeClass = 'frac-md') {
+      return `<span class="frac ${sizeClass}"><span>${n}</span><span>${d}</span></span>`;
+    }
+
+    function switchLevel(lvl) {
+      playSFX('pop');
+      [1, 2, 3, 4, 5].forEach(i => {
+        document.getElementById(`level-${i}`).classList.toggle('hidden', i !== lvl);
+        const tab = document.getElementById(`tab-lvl-${i}`);
+        if (i === lvl) {
+          tab.className = `btn-3d ${i === 4 ? 'btn-magic' : 'btn-coral'} flex-1 min-w-[108px] py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1`;
+        } else {
+          tab.className = 'btn-3d btn-white flex-1 min-w-[108px] py-2 px-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1 text-slate-600';
+        }
+      });
+      const greets = {
+        1: '關卡 1：直接點披薩切切看，分母只是切幾塊、分子只是拿幾塊啦！',
+        2: '關卡 2：約分幫分數瘦身、通分讓格子一樣大，有雷達幫你超輕鬆！',
+        3: '關卡 3：加減特訓！記得格子一樣大才能加減，遇到整數 1 就把它切開！',
+        4: '關卡 4 ✨ 乘除魔法工廠開張！巧克力疊圖、交叉約分、3D 倒數翻跟斗一次玩個夠！',
+        5: '關卡 5 終極亂鬥！選基礎挑戰或全能大亂鬥，收集你的 9 枚神級徽章！'
+      };
+      setMascot(greets[lvl], `關卡 ${lvl}`, 'normal');
+    }
+
+    function switchSub(lvl, sub) {
+      playSFX('pop');
+      const maxMap = { 1: 3, 2: 2, 3: 3, 4: 4, 5: 2 };
+      for (let i = 1; i <= maxMap[lvl]; i++) {
+        document.getElementById(`panel-${lvl}-${i}`).classList.toggle('hidden', i !== sub);
+        const btn = document.getElementById(`sub-${lvl}-${i}`);
+        btn.className = i === sub
+          ? 'btn-3d btn-sky px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm'
+          : 'btn-3d btn-white px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm text-slate-600';
+      }
+    }
+
+    /* =========================================================================
+       共用 SVG 繪製工具
+       ========================================================================= */
+    function barSVG(num, den, color = '#FF5A5F', secondNum = 0, secondColor = '#3B82F6') {
+      const w = 360, h = 44, cw = w / den;
+      let rects = '';
+      for (let i = 0; i < den; i++) {
+        let fill = '#F1F5F9';
+        if (i < num) fill = color;
+        else if (i < num + secondNum) fill = secondColor;
+        rects += `<rect x="${i * cw + 1.5}" y="2" width="${Math.max(2, cw - 3)}" height="${h - 4}" rx="6" fill="${fill}" stroke="#1E293B" stroke-width="2"/>`;
+      }
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-full h-full">${rects}</svg>`;
+    }
+
+    function staticPizzaSVG(num, den, color = '#FF5A5F', opacity = 1) {
+      const cx = 80, cy = 80, r = 68;
+      let paths = '';
+      if (den === 1) {
+        paths += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${num >= 1 ? color : '#F1F5F9'}" fill-opacity="${opacity}" stroke="#1E293B" stroke-width="3"/>`;
+      } else {
+        for (let i = 0; i < den; i++) {
+          const a1 = (i * 2 * Math.PI) / den - Math.PI / 2;
+          const a2 = ((i + 1) * 2 * Math.PI) / den - Math.PI / 2;
+          const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+          const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+          const large = (a2 - a1) > Math.PI ? 1 : 0;
+          const fill = i < num ? color : '#F1F5F9';
+          paths += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z" fill="${fill}" fill-opacity="${i < num ? opacity : 0.4}" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/>`;
+        }
+      }
+      return `<svg viewBox="0 0 160 160" class="w-full h-full">${paths}</svg>`;
+    }
+
+    /* =========================================================================
+       關卡 1：認識披薩、比大小透視鏡、等值分數雷射機
+       ========================================================================= */
+    let l1Den = 4, l1Selected = [false, false, false, false];
+    const l1MissionDefs = [
+      { text: '任務 1：切 4 份，湊出 3/4', check: (n, d) => d === 4 && n === 3, msg: '漂亮！3/4 秒殺完成！' },
+      { text: '任務 2：切 8 份，湊出 5/8', check: (n, d) => d === 8 && n === 5, msg: '讚喔！切 8 份拿 5 份就是 5/8！' },
+      { text: '任務 3：切 6 份全部吃光光！', check: (n, d) => d === 6 && n === 6, msg: '6/6 就是 1 整個！你也太餓了吧！🤣' }
+    ];
+
+    function setL1Den(val) {
+      l1Den = Math.max(1, Math.min(12, parseInt(val, 10)));
+      l1Selected = new Array(l1Den).fill(false);
+      document.getElementById('l1-den-slider').value = l1Den;
+      playSFX('pop'); renderL1Pizza();
+    }
+    function changeL1Den(d) { setL1Den(l1Den + d); }
+    function toggleL1Slice(i) {
+      l1Selected[i] = !l1Selected[i];
+      playSFX('pop'); renderL1Pizza();
+      const num = l1Selected.filter(Boolean).length;
+      l1MissionDefs.forEach((m, idx) => {
+        if (!state.l1Missions[idx] && m.check(num, l1Den)) {
+          state.l1Missions[idx] = true;
+          playSFX('fanfare'); fireConfetti();
+          addXP(20, m.msg, 'happy');
+          if (state.l1Missions.every(Boolean)) unlockBadge(0);
+          renderL1Missions();
+        }
+      });
+    }
+
+    function renderL1Pizza() {
+      const num = l1Selected.filter(Boolean).length;
+      document.getElementById('l1-num').textContent = num;
+      document.getElementById('l1-den').textContent = l1Den;
+      document.getElementById('l1-den-badge').textContent = l1Den;
+      document.getElementById('l1-plain').textContent = num === l1Den
+        ? `平均切成 ${l1Den} 份，全部拿光光（＝ 1 整個！）` : `平均切成 ${l1Den} 份，拿走 ${num} 份`;
+      const cx = 120, cy = 120, r = 102, rIn = 88;
+      let svg = '';
+      if (l1Den === 1) {
+        const sel = l1Selected[0];
+        svg = `<g class="pizza-slice" onclick="toggleL1Slice(0)"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${sel ? '#F59E0B' : '#E2E8F0'}" stroke="#1E293B" stroke-width="3.5"/><circle cx="${cx}" cy="${cy}" r="${rIn}" fill="${sel ? '#FDE047' : '#F8FAFC'}"/></g>`;
+      } else {
+        for (let i = 0; i < l1Den; i++) {
+          const a1 = (i * 2 * Math.PI) / l1Den - Math.PI / 2, a2 = ((i + 1) * 2 * Math.PI) / l1Den - Math.PI / 2;
+          const mid = (a1 + a2) / 2, sel = l1Selected[i], large = (a2 - a1) > Math.PI ? 1 : 0;
+          const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1), x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+          const ix1 = cx + rIn * Math.cos(a1), iy1 = cy + rIn * Math.sin(a1), ix2 = cx + rIn * Math.cos(a2), iy2 = cy + rIn * Math.sin(a2);
+          const px = cx + 56 * Math.cos(mid), py = cy + 56 * Math.sin(mid);
+          svg += `<g class="pizza-slice" transform="${sel ? `translate(${Math.cos(mid)*5},${Math.sin(mid)*5})` : ''}" onclick="toggleL1Slice(${i})">
+            <path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z" fill="${sel ? '#F59E0B' : '#E2E8F0'}" stroke="#1E293B" stroke-width="3"/>
+            <path d="M ${cx} ${cy} L ${ix1} ${iy1} A ${rIn} ${rIn} 0 ${large} 1 ${ix2} ${iy2} Z" fill="${sel ? '#FDE047' : '#F8FAFC'}" stroke="#1E293B" stroke-width="1.5"/>
+            ${sel ? `<circle cx="${px}" cy="${py}" r="7" fill="#FF5A5F"/>` : ''}
+          </g>`;
+        }
+      }
+      document.getElementById('l1-pizza-wrap').innerHTML = `<svg viewBox="0 0 240 240" class="w-full h-full">${svg}</svg>`;
+      renderL1Missions();
+    }
+    function renderL1Missions() {
+      document.getElementById('l1-missions').innerHTML = l1MissionDefs.map((m, i) => `
+        <div class="rounded-xl border-2 p-3 text-sm font-bold flex items-center gap-2 ${state.l1Missions[i] ? 'bg-emerald-50 border-mint text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-700'}">
+          <span>${state.l1Missions[i] ? '✅' : '⬜'}</span><span>${m.text}</span>
+        </div>`).join('');
+    }
+
+    // 1.2 比大小透視鏡
+    const cmpQs = [
+      { n1: 1, d1: 2, n2: 1, d2: 4, ans: '>', hint: '切 2 塊的 1 塊當然比切 4 塊的 1 塊大！' },
+      { n1: 3, d1: 4, n2: 2, d2: 3, ans: '>', hint: '3/4 是 0.75，2/3 約 0.67，疊起來看橘色多出一小塊！' },
+      { n1: 1, d1: 2, n2: 2, d2: 4, ans: '=', hint: '切法不同，但重疊起來面積一模一樣大！' },
+      { n1: 2, d1: 5, n2: 3, d2: 5, ans: '<', hint: '分母都是 5，3 份當然比 2 份多！' }
+    ];
+    let cmpIdx = 0;
+    function renderCmp() {
+      const q = cmpQs[cmpIdx];
+      document.getElementById('cmp-idx').textContent = cmpIdx + 1;
+      document.getElementById('cmp-vis-left').innerHTML = staticPizzaSVG(q.n1, q.d1, '#FF5A5F');
+      document.getElementById('cmp-vis-right').innerHTML = staticPizzaSVG(q.n2, q.d2, '#3B82F6');
+      document.getElementById('cmp-frac-left').innerHTML = fracHTML(q.n1, q.d1, 'frac-lg');
+      document.getElementById('cmp-frac-right').innerHTML = fracHTML(q.n2, q.d2, 'frac-lg');
+      document.getElementById('cmp-overlay-box').classList.add('hidden');
+      document.getElementById('cmp-feedback').classList.add('hidden');
+    }
+    function toggleOverlayProof() {
+      playSFX('pop');
+      const box = document.getElementById('cmp-overlay-box');
+      box.classList.toggle('hidden');
+      const q = cmpQs[cmpIdx];
+      // 疊合兩個半透明圓餅
+      const a1 = (q.n1 / q.d1) * 2 * Math.PI - Math.PI / 2;
+      const a2 = (q.n2 / q.d2) * 2 * Math.PI - Math.PI / 2;
+      const cx = 80, cy = 80, r = 68;
+      const p1 = `M ${cx} ${cy} L ${cx} ${cy - r} A ${r} ${r} 0 ${(q.n1/q.d1)>0.5?1:0} 1 ${cx + r*Math.cos(a1)} ${cy + r*Math.sin(a1)} Z`;
+      const p2 = `M ${cx} ${cy} L ${cx} ${cy - r} A ${r} ${r} 0 ${(q.n2/q.d2)>0.5?1:0} 1 ${cx + r*Math.cos(a2)} ${cy + r*Math.sin(a2)} Z`;
+      document.getElementById('cmp-overlay-svg').innerHTML = `
+        <svg viewBox="0 0 160 160" class="w-full h-full">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+          <path d="${p1}" fill="#FF5A5F" fill-opacity="0.55" stroke="#FF5A5F" stroke-width="2"/>
+          <path d="${p2}" fill="#3B82F6" fill-opacity="0.5" stroke="#3B82F6" stroke-width="2"/>
+        </svg>`;
+    }
+    function checkCmp(c) {
+      const q = cmpQs[cmpIdx], fb = document.getElementById('cmp-feedback');
+      fb.classList.remove('hidden');
+      if (c === q.ans) {
+        playSFX('chime'); addXP(15, q.hint, 'happy');
+        fb.className = 'rounded-2xl p-4 font-bold text-center bg-emerald-50 border-2 border-mint text-emerald-800 pop-in';
+        fb.innerHTML = `🎉 答對了！${q.hint} <button onclick="nextCmp()" class="ml-3 btn-3d btn-mint px-4 py-1.5 rounded-xl text-xs">下一題 ➔</button>`;
+        if (cmpIdx === cmpQs.length - 1) { unlockBadge(1); fireConfetti(); }
+      } else {
+        playSFX('boop');
+        setMascot('按一下「👀 疊起來看！」把兩個圓餅重疊就一眼看穿囉！', '阿分提示', 'think');
+        fb.className = 'rounded-2xl p-4 font-bold text-center bg-amber-50 border-2 border-gold text-amber-900 shake';
+        fb.textContent = '🤔 再看一次喔～試試看「疊起來看！」';
+      }
+    }
+    function nextCmp() { cmpIdx = (cmpIdx + 1) % cmpQs.length; renderCmp(); }
+
+    // 1.3 等值分數雷射機
+    function setEquivMult(m) {
+      playSFX('whoosh');
+      [1, 2, 4].forEach(i => {
+        document.getElementById(`eq-m-${i}`).className = i === m
+          ? 'btn-3d btn-magic px-3.5 py-2 rounded-xl font-bold text-sm'
+          : 'btn-3d btn-white px-3.5 py-2 rounded-xl font-bold text-sm';
+      });
+      document.getElementById('equiv-pizza-wrap').innerHTML = staticPizzaSVG(1 * m, 2 * m, '#8B5CF6');
+      document.getElementById('equiv-eq-text').innerHTML = m === 1
+        ? `${fracHTML(1, 2, 'frac-lg')}<div class="text-xs font-bold text-slate-500 mt-1">原本：切 2 份拿 1 份</div>`
+        : `${fracHTML(1, 2, 'frac-lg')} <span class="font-black text-xl">=</span> ${fracHTML(`1×${m}`, `2×${m}`, 'frac-md')} <span class="font-black text-xl">=</span> <span class="text-magic">${fracHTML(m, 2*m, 'frac-lg')}</span><div class="text-xs font-bold text-magic mt-1">⚡ 雷射細切 ${m} 倍，紫色總面積完全不變！</div>`;
+    }
+    const eqQuizzes = [
+      { n1: 1, d1: 2, n2: null, d2: 6, ans: 3, mult: 3 },
+      { n1: 2, d1: 3, n2: 4, d2: null, ans: 6, mult: 2 },
+    ];
+    let eqqIdx = 0;
+    function renderEqQuiz() {
+      const q = eqQuizzes[eqqIdx];
+      document.getElementById('eqq-idx').textContent = eqqIdx + 1;
+      const rightF = q.n2 === null
+        ? `<span class="frac frac-lg"><span><input id="eqq-inp" type="number" class="frac-input" placeholder="?"></span><span>${q.d2}</span></span>`
+        : `<span class="frac frac-lg"><span>${q.n2}</span><span><input id="eqq-inp" type="number" class="frac-input" placeholder="?"></span></span>`;
+      document.getElementById('eqq-stage').innerHTML = `
+        <div class="flex items-center justify-center gap-3">${fracHTML(q.n1, q.d1, 'frac-lg')}<span class="font-black text-2xl">=</span>${rightF}</div>
+        <button onclick="checkEqQuiz()" class="btn-3d btn-mint px-6 py-2 rounded-xl font-bold text-sm">確認答案</button>
+        <div id="eqq-fb" class="hidden text-sm font-bold"></div>`;
+    }
+    function checkEqQuiz() {
+      const q = eqQuizzes[eqqIdx], v = parseInt(document.getElementById('eqq-inp').value, 10), fb = document.getElementById('eqq-fb');
+      fb.classList.remove('hidden');
+      if (v === q.ans) {
+        playSFX('chime'); addXP(15, `神準！分子分母一起 ×${q.mult}！`, 'happy');
+        fb.className = 'text-sm font-bold text-emerald-700 pop-in';
+        fb.innerHTML = `🎉 答對了！ <button onclick="eqqIdx=(eqqIdx+1)%eqQuizzes.length;renderEqQuiz()" class="ml-2 btn-3d btn-sky px-3 py-1 rounded-lg text-xs">下一題 ➔</button>`;
+      } else {
+        playSFX('boop'); fb.className = 'text-sm font-bold text-coral shake';
+        fb.textContent = `小提示：看看已知的數字是 ×${q.mult}，另一邊也要一起 ×${q.mult} 喔！`;
+      }
+    }
+
+    /* =========================================================================
+       關卡 2：約分瘦身房 & 通分抓包對齊
+       ========================================================================= */
+    const redQs = [{ n: 4, d: 8 }, { n: 12, d: 18 }, { n: 15, d: 25 }, { n: 16, d: 24 }];
+    let redIdx = 0, redCurN = 4, redCurD = 8, redSteps = [];
+
+    function initReduceQ() {
+      const q = redQs[redIdx];
+      redCurN = q.n; redCurD = q.d; redSteps = [{ n: q.n, d: q.d }];
+      document.getElementById('red-idx').textContent = redIdx + 1;
+      document.getElementById('red-done-bar').classList.add('hidden');
+      document.getElementById('factor-radar').classList.add('hidden');
+      renderReduce();
+    }
+    function renderReduce() {
+      document.getElementById('red-history').innerHTML = redSteps.map((s, i) =>
+        (i > 0 ? `<span class="text-slate-400">➔</span>` : '') + `<span class="${i === redSteps.length - 1 ? 'text-magic' : 'text-slate-400'}">${fracHTML(s.n, s.d, 'frac-lg')}</span>`
+      ).join('');
+      document.getElementById('red-bar').innerHTML = barSVG(redCurN, redCurD, '#8B5CF6');
+      renderFactorRadar();
+    }
+    function getFactors(n) { const r = []; for (let i = 1; i <= n; i++) if (n % i === 0) r.push(i); return r; }
+    function toggleFactorRadar() { playSFX('pop'); document.getElementById('factor-radar').classList.toggle('hidden'); renderFactorRadar(); unlockBadge(2); }
+    function renderFactorRadar() {
+      const fn = getFactors(redCurN), fd = getFactors(redCurD), cm = fn.filter(x => fd.includes(x));
+      const b = x => `<span class="inline-block px-2 py-0.5 rounded-md font-num font-bold mr-1 ${cm.includes(x) && x > 1 ? 'bg-gold text-slate-900' : 'bg-white text-slate-500 border border-slate-200'}">${x}</span>`;
+      document.getElementById('radar-content').innerHTML = `<div><b>${redCurN} 的因數：</b>${fn.map(b).join('')}</div><div><b>${redCurD} 的因數：</b>${fd.map(b).join('')}</div>`;
+    }
+    function tryReduce(div) {
+      if (gcd(redCurN, redCurD) === 1) return;
+      if (redCurN % div === 0 && redCurD % div === 0) {
+        redCurN /= div; redCurD /= div; redSteps.push({ n: redCurN, d: redCurD });
+        playSFX('chime'); renderReduce();
+        if (gcd(redCurN, redCurD) === 1) {
+          playSFX('fanfare'); fireConfetti(); addXP(20, '瘦身大成功！已經是最簡分數囉！', 'happy');
+          document.getElementById('red-done-bar').classList.remove('hidden');
+          if (redIdx >= 1) unlockBadge(3);
+        } else {
+          setMascot(`水喔！同除以 ${div} 變成 ${redCurN}/${redCurD}，看看還能繼續瘦身嗎？`, '繼續瘦身', 'happy');
+        }
+      } else {
+        playSFX('boop');
+        const c = document.getElementById('red-card-inner'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+        setMascot(`欸等等！${redCurN} 或 ${redCurD} 不能被 ${div} 整除，披薩會切爛喔！換個數字試試～`, '除不盡！', 'think');
+      }
+    }
+    function nextReduceQ() { redIdx = (redIdx + 1) % redQs.length; initReduceQ(); }
+
+    // 2.2 通分抓包與對齊
+    function answerMyth(yes) {
+      playSFX(yes ? 'boop' : 'chime');
+      document.getElementById('myth-reveal').classList.remove('hidden');
+      document.getElementById('myth-bar-1').innerHTML = barSVG(1, 2, '#3B82F6');
+      document.getElementById('myth-bar-2').innerHTML = barSVG(2, 5, '#FF5A5F');
+      if (!yes) addXP(15, '抓包成功！2/5 比 1/2 還短，絕對不能上下亂加！', 'happy');
+      else setMascot('哈哈抓包！你看色條，2/5 竟然比 1/2 還短，所以下次一定要先通分喔！', '迷思破解', 'think');
+    }
+
+    const cdQs = [
+      { n1: 1, d1: 2, n2: 1, d2: 3, cd: 6, opts: [5, 6, 8] },
+      { n1: 1, d1: 3, n2: 1, d2: 4, cd: 12, opts: [7, 12, 16] },
+      { n1: 2, d1: 3, n2: 1, d2: 6, cd: 6, opts: [6, 9, 12] },
+    ];
+    let cdIdx = 0, cdPicked = null;
+    function renderCdQ() {
+      const q = cdQs[cdIdx]; cdPicked = null;
+      document.getElementById('cd-idx').textContent = cdIdx + 1;
+      document.getElementById('cd-stage').innerHTML = `
+        <div class="flex items-center justify-center gap-4 text-slate-900">${fracHTML(q.n1, q.d1, 'frac-lg')}<span class="font-bold text-slate-400">和</span>${fracHTML(q.n2, q.d2, 'frac-lg')}</div>
+        <div class="space-y-2 max-w-md mx-auto">
+          <div id="cd-b1" class="h-9">${barSVG(q.n1, q.d1, '#3B82F6')}</div>
+          <div id="cd-b2" class="h-9">${barSVG(q.n2, q.d2, '#FF5A5F')}</div>
+        </div>
+        <div class="text-center space-y-2">
+          <div class="text-sm font-black text-sky">步驟 1：選一個共同分母</div>
+          <div class="flex justify-center gap-2">${q.opts.map(o => `<button onclick="pickCd(${o})" class="btn-3d btn-white px-5 py-2 rounded-xl font-num font-black">${o}</button>`).join('')}</div>
+        </div>
+        <div id="cd-step2" class="hidden text-center space-y-3 pt-3 border-t-2 border-dashed border-slate-200 pop-in">
+          <div class="text-sm font-black text-magic">步驟 2：填入通分後的分子</div>
+          <div class="flex items-center justify-center gap-4">
+            <span class="frac frac-md"><span><input id="cd-in1" type="number" class="frac-input" placeholder="?"></span><span>${q.cd}</span></span>
+            <span class="font-bold text-slate-400">和</span>
+            <span class="frac frac-md"><span><input id="cd-in2" type="number" class="frac-input" placeholder="?"></span><span>${q.cd}</span></span>
+            <button onclick="checkCdAns()" class="btn-3d btn-mint px-5 py-2 rounded-xl font-bold text-sm">確認</button>
+          </div>
+          <div id="cd-fb" class="hidden text-sm font-bold"></div>
+        </div>`;
+    }
+    function pickCd(val) {
+      const q = cdQs[cdIdx];
+      if (val === q.cd) {
+        playSFX('chime');
+        document.getElementById('cd-b1').innerHTML = barSVG(q.n1 * (q.cd / q.d1), q.cd, '#3B82F6');
+        document.getElementById('cd-b2').innerHTML = barSVG(q.n2 * (q.cd / q.d2), q.cd, '#FF5A5F');
+        document.getElementById('cd-step2').classList.remove('hidden');
+        setMascot(`格子都細切成 ${q.cd} 格對齊啦！數數看上面各佔幾格？`, '對齊完成！', 'happy');
+      } else {
+        playSFX('boop'); setMascot(`${val} 沒辦法同時被 ${q.d1} 和 ${q.d2} 整除喔，再選一個！`, '再試一次', 'think');
+      }
+    }
+    function checkCdAns() {
+      const q = cdQs[cdIdx], v1 = parseInt(document.getElementById('cd-in1').value, 10), v2 = parseInt(document.getElementById('cd-in2').value, 10);
+      const a1 = q.n1 * (q.cd / q.d1), a2 = q.n2 * (q.cd / q.d2), fb = document.getElementById('cd-fb');
+      fb.classList.remove('hidden');
+      if (v1 === a1 && v2 === a2) {
+        playSFX('fanfare'); fireConfetti(); addXP(20, '通分對齊王就是你！', 'happy'); unlockBadge(4);
+        fb.className = 'text-sm font-bold text-emerald-700 pop-in';
+        fb.innerHTML = `🎉 完全正確！ <button onclick="cdIdx=(cdIdx+1)%cdQs.length;renderCdQ()" class="ml-2 btn-3d btn-sky px-3 py-1 rounded-lg text-xs">下一組 ➔</button>`;
+      } else {
+        playSFX('boop'); fb.className = 'text-sm font-bold text-coral shake';
+        fb.textContent = `數一下色條，藍色是 ${a1} 格、橘紅是 ${a2} 格喔！`;
+      }
+    }
+
+    /* =========================================================================
+       關卡 3：同分母、異分母三步驟、切開 1 減分數
+       ========================================================================= */
+    const sameQs = [{ n1: 2, n2: 3, d: 7, op: '+', ansN: 5 }, { n1: 5, n2: 2, d: 8, op: '-', ansN: 3 }];
+    let sameIdx = 0;
+    function renderSameQ() {
+      const q = sameQs[sameIdx];
+      document.getElementById('same-idx').textContent = sameIdx + 1;
+      document.getElementById('same-stage').innerHTML = `
+        <div class="max-w-md mx-auto h-11">${q.op === '+' ? barSVG(q.n1, q.d, '#3B82F6', q.n2, '#FF5A5F') : barSVG(q.ansN, q.d, '#00C48C', q.n2, '#CBD5E1')}</div>
+        <div class="flex items-center justify-center gap-3">${fracHTML(q.n1, q.d, 'frac-lg')}<span class="font-black text-2xl">${q.op === '+' ? '+' : '−'}</span>${fracHTML(q.n2, q.d, 'frac-lg')}<span class="font-black text-2xl">=</span>
+          <span class="frac frac-lg"><span><input id="same-in-n" type="number" class="frac-input" placeholder="?"></span><span><input id="same-in-d" type="number" class="frac-input" placeholder="?"></span></span>
+        </div>
+        <div class="text-center"><button onclick="checkSameQ()" class="btn-3d btn-mint px-6 py-2 rounded-xl font-bold text-sm">送出答案</button></div>
+        <div id="same-fb" class="hidden text-center font-bold text-sm"></div>`;
+    }
+    function checkSameQ() {
+      const q = sameQs[sameIdx], n = parseInt(document.getElementById('same-in-n').value, 10), d = parseInt(document.getElementById('same-in-d').value, 10), fb = document.getElementById('same-fb');
+      fb.classList.remove('hidden');
+      if (n === q.ansN && d === q.d) {
+        playSFX('chime'); addXP(15, '分母不動直接算分子，超順！', 'happy');
+        fb.className = 'text-center font-bold text-sm text-emerald-700 pop-in';
+        fb.innerHTML = `🎉 答對了！ <button onclick="sameIdx=(sameIdx+1)%sameQs.length;renderSameQ()" class="ml-2 btn-3d btn-sky px-3 py-1 rounded-lg text-xs">下一題 ➔</button>`;
+      } else {
+        playSFX('boop'); fb.className = 'text-center font-bold text-sm text-coral shake';
+        fb.textContent = d !== q.d ? `分母保持 ${q.d} 不用變喔！` : '分子再算一次看看～';
+      }
+    }
+
+    const diffQs = [
+      { n1: 1, d1: 2, n2: 1, d2: 3, op: '+', cd: 6, opts: [5, 6, 8], rn1: 3, rn2: 2, ansN: 5, simN: 5, simD: 6 },
+      { n1: 3, d1: 4, n2: 1, d2: 6, op: '-', cd: 12, opts: [10, 12, 16], rn1: 9, rn2: 2, ansN: 7, simN: 7, simD: 12 },
+      { n1: 5, d1: 6, n2: 1, d2: 3, op: '-', cd: 6, opts: [6, 9, 12], rn1: 5, rn2: 2, ansN: 3, simN: 1, simD: 2 },
+    ];
+    let diffIdx = 0;
+    function renderDiffQ() {
+      const q = diffQs[diffIdx];
+      document.getElementById('diff-idx').textContent = diffIdx + 1;
+      document.getElementById('diff-problem-title').innerHTML = `${fracHTML(q.n1, q.d1, 'frac-md')} <span class="font-black text-xl">${q.op === '+' ? '+' : '−'}</span> ${fracHTML(q.n2, q.d2, 'frac-md')}`;
+      document.getElementById('diff-stage').innerHTML = `
+        <div class="bg-cream border-2 border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="font-black text-sm text-sky">步驟 1：幫 ${q.d1} 和 ${q.d2} 找共同分母</div>
+          <div class="flex flex-wrap gap-2">${q.opts.map(o => `<button onclick="checkDiffS1(${o})" class="btn-3d btn-white px-5 py-2 rounded-xl font-num font-black">${o}</button>`).join('')}</div>
+          <div id="diff-s1-fb" class="hidden text-sm font-bold"></div>
+        </div>
+        <div id="diff-s2" class="hidden bg-cream border-2 border-slate-200 rounded-2xl p-4 space-y-4 pop-in">
+          <div class="font-black text-sm text-magic">步驟 2：填入通分後的分子並計算</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="frac frac-md"><span><input id="d-in-1" type="number" class="frac-input" placeholder="?"></span><span>${q.cd}</span></span>
+            <span class="font-black text-xl">${q.op === '+' ? '+' : '−'}</span>
+            <span class="frac frac-md"><span><input id="d-in-2" type="number" class="frac-input" placeholder="?"></span><span>${q.cd}</span></span>
+            <span class="font-black text-xl">=</span>
+            <span class="frac frac-md"><span><input id="d-in-3" type="number" class="frac-input" placeholder="?"></span><span>${q.cd}</span></span>
+            <button onclick="checkDiffS2()" class="btn-3d btn-mint px-4 py-2 rounded-xl font-bold text-sm ml-2">檢查</button>
+          </div>
+          <div id="diff-s2-fb" class="hidden text-sm font-bold"></div>
+        </div>
+        <div id="diff-s3" class="hidden bg-emerald-50 border-2 border-mint rounded-2xl p-4 pop-in"></div>`;
+    }
+    function checkDiffS1(v) {
+      const q = diffQs[diffIdx], fb = document.getElementById('diff-s1-fb'); fb.classList.remove('hidden');
+      if (v === q.cd) { playSFX('chime'); fb.className = 'text-sm font-bold text-emerald-700'; fb.textContent = `✅ 共同分母是 ${q.cd}！`; document.getElementById('diff-s2').classList.remove('hidden'); }
+      else { playSFX('boop'); fb.className = 'text-sm font-bold text-coral'; fb.textContent = `${v} 無法同時被 ${q.d1} 和 ${q.d2} 整除喔！`; }
+    }
+    function checkDiffS2() {
+      const q = diffQs[diffIdx], v1 = parseInt(document.getElementById('d-in-1').value, 10), v2 = parseInt(document.getElementById('d-in-2').value, 10), v3 = parseInt(document.getElementById('d-in-3').value, 10), fb = document.getElementById('diff-s2-fb');
+      fb.classList.remove('hidden');
+      if (v1 === q.rn1 && v2 === q.rn2 && v3 === q.ansN) {
+        playSFX('fanfare'); fireConfetti(); addXP(20, '異分母加減成功過關！', 'happy'); unlockBadge(5);
+        fb.className = 'text-sm font-bold text-emerald-700'; fb.textContent = '🎉 計算完全正確！';
+        const s3 = document.getElementById('diff-s3'); s3.classList.remove('hidden');
+        s3.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span class="font-black text-emerald-800">最終最簡答案：${fracHTML(q.simN, q.simD, 'frac-sm')}</span><button onclick="diffIdx=(diffIdx+1)%diffQs.length;renderDiffQ()" class="btn-3d btn-mint px-4 py-1.5 rounded-xl font-bold text-sm">下一題 ➔</button></div>`;
+      } else {
+        playSFX('boop'); fb.className = 'text-sm font-bold text-coral'; fb.textContent = `小提示：通分後分子分別是 ${q.rn1} 和 ${q.rn2} 喔！`;
+      }
+    }
+
+    // 3.3 整數減分數：把 1 切開
+    const wholeQs = [{ whole: 1, subN: 2, d: 5, ansN: 3, ansD: 5 }, { whole: 2, subN: 3, d: 4, ansN: 5, ansD: 4 }];
+    let wholeIdx = 0, wholeSliced = false;
+    function initWholeQ() {
+      const q = wholeQs[wholeIdx]; wholeSliced = false;
+      document.getElementById('whole-idx').textContent = wholeIdx + 1;
+      document.getElementById('whole-problem-title').innerHTML = `<span class="font-num font-black text-2xl">${q.whole}</span> <span class="font-black text-xl">−</span> ${fracHTML(q.subN, q.d, 'frac-md')}`;
+      renderWholeStage();
+    }
+    function sliceWholePizza() {
+      playSFX('whoosh'); wholeSliced = true;
+      const q = wholeQs[wholeIdx];
+      setMascot(`切開啦！1 個完整披薩變成 ${q.d}/${q.d}，現在算出剩下多少吧！`, '切開變身！', 'happy');
+      renderWholeStage();
+    }
+    function renderWholeStage() {
+      const q = wholeQs[wholeIdx];
+      if (!wholeSliced) {
+        document.getElementById('whole-stage').innerHTML = `
+          <div class="flex justify-center gap-4">${q.whole === 2 ? `<div class="w-28 h-28">${staticPizzaSVG(1, 1, '#F59E0B')}</div>` : ''}<div class="w-28 h-28">${staticPizzaSVG(1, 1, '#FFB800')}</div></div>
+          <button onclick="sliceWholePizza()" class="btn-3d btn-coral px-6 py-3 rounded-2xl font-black text-base">🔪 把 1 切開成 ${q.d}/${q.d}！</button>`;
+      } else {
+        document.getElementById('whole-stage').innerHTML = `
+          <div class="flex justify-center items-center gap-3 pop-in">
+            ${q.whole === 2 ? `<div class="w-24 h-24">${staticPizzaSVG(1, 1, '#F59E0B')}</div><span class="font-black text-xl">+</span>` : ''}
+            <div class="w-28 h-28">${staticPizzaSVG(q.d, q.d, '#FFB800')}</div>
+            <span class="font-black text-xl">−</span>
+            <div class="w-28 h-28">${staticPizzaSVG(q.subN, q.d, '#FF5A5F')}</div>
+          </div>
+          <div class="text-sm font-black text-slate-600">${q.whole === 2 ? `2 = 1 + ${q.d}/${q.d} = ${q.whole*q.d}/${q.d}` : `1 = ${q.d}/${q.d}`}，減掉 ${q.subN}/${q.d} 等於多少？（假分數即可）</div>
+          <div class="flex items-center justify-center gap-3">
+            <span class="frac frac-md"><span><input id="whole-in-n" type="number" class="frac-input" placeholder="?"></span><span><input id="whole-in-d" type="number" class="frac-input" placeholder="?"></span></span>
+            <button onclick="checkWholeAns()" class="btn-3d btn-mint px-5 py-2 rounded-xl font-bold text-sm">送出</button>
+          </div>
+          <div id="whole-fb" class="hidden text-sm font-bold"></div>`;
+      }
+    }
+    function checkWholeAns() {
+      const q = wholeQs[wholeIdx], n = parseInt(document.getElementById('whole-in-n').value, 10), d = parseInt(document.getElementById('whole-in-d').value, 10), fb = document.getElementById('whole-fb');
+      fb.classList.remove('hidden');
+      if (n === q.ansN && d === q.ansD) {
+        playSFX('fanfare'); fireConfetti(); addXP(20, '切開 1 減分數超療癒又簡單對吧！', 'happy'); unlockBadge(6);
+        fb.className = 'text-sm font-bold text-emerald-700 pop-in';
+        fb.innerHTML = `🎉 答對了！ <button onclick="wholeIdx=(wholeIdx+1)%wholeQs.length;initWholeQ()" class="ml-2 btn-3d btn-sky px-3 py-1 rounded-lg text-xs">下一題 ➔</button>`;
+      } else {
+        playSFX('boop'); fb.className = 'text-sm font-bold text-coral shake';
+        fb.textContent = `再算一下！${q.whole*q.d}/${q.d} − ${q.subN}/${q.d} = ${q.ansN}/${q.d} 喔！`;
+      }
+    }
+
+    /* =========================================================================
+       關卡 4.1：🍫 巧克力疊圖實驗室 + 🍕 披薩倍增器
+       ========================================================================= */
+    const mulGridQs = [
+      { n1: 1, d1: 2, n2: 1, d2: 3 },
+      { n1: 2, d1: 3, n2: 3, d2: 4 },
+      { n1: 3, d1: 5, n2: 2, d2: 3 },
+    ];
+    let mgIdx = 0, mgStep = 0;
+
+    function initMulGrid() {
+      document.getElementById('grid-q-btns').innerHTML = mulGridQs.map((q, i) => `
+        <button onclick="mgIdx=${i};mgStep=0;renderMulGrid()" class="btn-3d ${i === mgIdx ? 'btn-magic' : 'btn-white'} px-3 py-1.5 rounded-xl font-num font-bold text-xs sm:text-sm">
+          ${q.n1}/${q.d1} × ${q.n2}/${q.d2}
+        </button>`).join('');
+      renderMulGrid();
+    }
+
+    function setMulGridStep(step) {
+      playSFX(step === 2 ? 'chime' : 'pop');
+      mgStep = step;
+      renderMulGrid();
+      const q = mulGridQs[mgIdx];
+      if (step === 1) {
+        setMascot(`先直切出 ${q.n1}/${q.d1}（黃色），接下來按「步驟 2」把 ${q.n2}/${q.d2} 橫著疊上去！`, '步驟 1', 'normal');
+      } else if (step === 2) {
+        addXP(15, `看！重疊變亮綠色的有 ${q.n1}×${q.n2}=${q.n1*q.n2} 格，全部有 ${q.d1}×${q.d2}=${q.d1*q.d2} 格！`, 'happy');
+      }
+    }
+
+    function renderMulGrid() {
+      // 更新上方題組按鈕高亮
+      document.getElementById('grid-q-btns').innerHTML = mulGridQs.map((q, i) => `
+        <button onclick="mgIdx=${i};mgStep=0;playSFX('pop');renderMulGrid()" class="btn-3d ${i === mgIdx ? 'btn-magic' : 'btn-white'} px-3 py-1.5 rounded-xl font-num font-bold text-xs sm:text-sm">
+          ${q.n1}/${q.d1} × ${q.n2}/${q.d2}
+        </button>`).join('');
+
+      const q = mulGridQs[mgIdx];
+      const size = 240, pad = 10, inner = size - pad * 2;
+      const cw = inner / q.d1, ch = inner / q.d2;
+      let cells = '';
+
+      if (mgStep === 0) {
+        cells = `<rect x="${pad}" y="${pad}" width="${inner}" height="${inner}" rx="12" fill="#F8FAFC" stroke="#1E293B" stroke-width="3"/>
+                 <text x="120" y="126" text-anchor="middle" fill="#94A3B8" font-weight="900" font-size="16">按下方「步驟 1」開始切！</text>`;
+      } else if (mgStep === 1) {
+        for (let c = 0; c < q.d1; c++) {
+          const fill = c < q.n1 ? '#FDE047' : '#F8FAFC';
+          cells += `<rect x="${pad + c * cw}" y="${pad}" width="${cw}" height="${inner}" fill="${fill}" stroke="#1E293B" stroke-width="2.5"/>`;
+        }
+      } else {
+        for (let r = 0; r < q.d2; r++) {
+          for (let c = 0; c < q.d1; c++) {
+            const in1 = c < q.n1, in2 = r < q.n2;
+            let fill = '#F8FAFC';
+            if (in1 && in2) fill = '#00C48C'; // 黃+藍 = 亮綠！
+            else if (in1) fill = '#FEF08A';
+            else if (in2) fill = '#93C5FD';
+            cells += `<rect x="${pad + c * cw}" y="${pad + r * ch}" width="${cw}" height="${ch}" fill="${fill}" stroke="#1E293B" stroke-width="2.2"/>`;
+          }
+        }
+      }
+      document.getElementById('mul-grid-svg').innerHTML = `<svg viewBox="0 0 ${size} ${size}" class="w-full h-full drop-shadow-sm">${cells}</svg>`;
+
+      const prodN = q.n1 * q.n2, prodD = q.d1 * q.d2, g = gcd(prodN, prodD);
+      document.getElementById('mul-grid-info').innerHTML = `
+        <div class="text-slate-900 flex items-center gap-2">
+          ${fracHTML(q.n1, q.d1, 'frac-lg')} <span class="font-black text-2xl">×</span> ${fracHTML(q.n2, q.d2, 'frac-lg')}
+          ${mgStep === 2 ? `<span class="font-black text-2xl">=</span> <span class="text-mint">${fracHTML(prodN, prodD, 'frac-lg')}</span>${g > 1 ? `<span class="font-black text-lg text-slate-400">=</span><span class="text-magic">${fracHTML(prodN/g, prodD/g, 'frac-md')}</span>` : ''}` : ''}
+        </div>
+        <div class="space-y-2 text-sm font-bold text-slate-700">
+          <div class="p-2.5 rounded-xl ${mgStep >= 1 ? 'bg-amber-50 border border-gold' : 'bg-slate-100 text-slate-400'}">
+            🟨 直切：分成 <b>${q.d1}</b> 直條，塗滿 <b>${q.n1}</b> 條
+          </div>
+          <div class="p-2.5 rounded-xl ${mgStep === 2 ? 'bg-emerald-50 border border-mint text-emerald-900 pop-in' : 'bg-slate-100 text-slate-400'}">
+            🟩 疊上橫切：全部變成 ${q.d1}×${q.d2} = <b>${prodD} 格（分母）</b><br>
+            重疊的亮綠色有 ${q.n1}×${q.n2} = <b>${prodN} 格（分子）</b>！
+          </div>
+        </div>`;
+    }
+
+    // 披薩倍增器 (2/5 × 3)
+    let pmActive = false;
+    function togglePizzaMultDemo() {
+      playSFX('chime'); pmActive = !pmActive; renderPizzaMultDemo();
+    }
+    function renderPizzaMultDemo() {
+      const stage = document.getElementById('pizza-mult-stage');
+      if (!pmActive) {
+        stage.innerHTML = `<div class="w-24 h-24">${staticPizzaSVG(2, 5, '#FF5A5F')}</div><div class="font-black text-slate-700">${fracHTML(2, 5, 'frac-md')}（原本只有 1 份）</div>`;
+      } else {
+        stage.innerHTML = `
+          <div class="flex items-center gap-2 pop-in">
+            <div class="w-20 h-20">${staticPizzaSVG(2, 5, '#FF5A5F')}</div>
+            <span class="font-black text-xl text-slate-400">+</span>
+            <div class="w-20 h-20">${staticPizzaSVG(2, 5, '#FF5A5F')}</div>
+            <span class="font-black text-xl text-slate-400">+</span>
+            <div class="w-20 h-20">${staticPizzaSVG(2, 5, '#FF5A5F')}</div>
+          </div>
+          <div class="font-black text-base text-coral pop-in">
+            = ${fracHTML('2 × 3', 5, 'frac-md')} = ${fracHTML(6, 5, 'frac-lg')}（分母 5 不動，分子變 3 倍！）
+          </div>`;
+      }
+    }
+
+    /* =========================================================================
+       關卡 4.2：✂️ 交叉約分超能力
+       ========================================================================= */
+    const crossQs = [
+      { n1: 2, d1: 3, n2: 3, d2: 4 },
+      { n1: 4, d1: 5, n2: 10, d2: 12 },
+      { n1: 3, d1: 8, n2: 4, d2: 9 },
+      { n1: 5, d1: 6, n2: 3, d2: 10 },
+    ];
+    let crossIdx = 0;
+    let cCur = { n1: 2, d1: 3, n2: 3, d2: 4 };
+    let cPair = null; // 'A' (n1 & d2) or 'B' (n2 & d1)
+
+    function initCrossQ() {
+      const q = crossQs[crossIdx];
+      cCur = { ...q };
+      cPair = null;
+      document.getElementById('cross-idx').textContent = crossIdx + 1;
+      document.getElementById('cross-ans-n').value = '';
+      document.getElementById('cross-ans-d').value = '';
+      document.getElementById('cross-fb').classList.add('hidden');
+      document.getElementById('cross-div-bar').classList.add('hidden');
+      renderCrossEq();
+    }
+    function resetCrossQ() { playSFX('pop'); initCrossQ(); }
+
+    function selectCrossPair(pair) {
+      playSFX('pop');
+      cPair = pair;
+      document.getElementById('cross-div-bar').classList.remove('hidden');
+      renderCrossEq();
+    }
+
+    function renderCrossEq() {
+      const q = crossQs[crossIdx];
+      document.getElementById('cp-btn-A').className = cPair === 'A' ? 'btn-3d btn-gold px-4 py-2 rounded-xl font-bold text-xs sm:text-sm' : 'btn-3d btn-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm';
+      document.getElementById('cp-btn-B').className = cPair === 'B' ? 'btn-3d btn-gold px-4 py-2 rounded-xl font-bold text-xs sm:text-sm' : 'btn-3d btn-white px-4 py-2 rounded-xl font-bold text-xs sm:text-sm';
+
+      const fmt = (orig, cur, active) => `
+        <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-lg border-2 border-transparent transition ${active ? 'cross-active' : ''}">
+          ${cur !== orig ? `<span class="slash-old">${orig}</span><span class="text-mint pop-in">${cur}</span>` : `<span>${cur}</span>`}
+        </span>`;
+
+      document.getElementById('cross-eq-display').innerHTML = `
+        <span class="frac frac-lg">
+          <span>${fmt(q.n1, cCur.n1, cPair === 'A')}</span>
+          <span>${fmt(q.d1, cCur.d1, cPair === 'B')}</span>
+        </span>
+        <span class="font-num font-black text-3xl text-coral">×</span>
+        <span class="frac frac-lg">
+          <span>${fmt(q.n2, cCur.n2, cPair === 'B')}</span>
+          <span>${fmt(q.d2, cCur.d2, cPair === 'A')}</span>
+        </span>`;
+    }
+
+    function applyCrossDiv(div) {
+      if (!cPair) return;
+      if (cPair === 'A') {
+        if (cCur.n1 % div === 0 && cCur.d2 % div === 0) {
+          cCur.n1 /= div; cCur.d2 /= div;
+          playSFX('chime'); renderCrossEq();
+          setMascot(`喀嚓！左上跟右下同時除以 ${div}，數字變超小！`, '交叉約分成功！', 'happy');
+        } else {
+          playSFX('boop'); setMascot(`這組對角不能同時被 ${div} 整除喔，換個數字或換另一組對角！`, '剪不下去', 'think');
+        }
+      } else {
+        if (cCur.n2 % div === 0 && cCur.d1 % div === 0) {
+          cCur.n2 /= div; cCur.d1 /= div;
+          playSFX('chime'); renderCrossEq();
+          setMascot(`漂亮！右上跟左下同時除以 ${div}，瘦身完成！`, '交叉約分成功！', 'happy');
+        } else {
+          playSFX('boop'); setMascot(`這組對角不能同時被 ${div} 整除喔，換個數字試試！`, '剪不下去', 'think');
+        }
+      }
+    }
+
+    function checkCrossAns() {
+      const q = crossQs[crossIdx];
+      const rawN = q.n1 * q.n2, rawD = q.d1 * q.d2, g = gcd(rawN, rawD);
+      const simN = rawN / g, simD = rawD / g;
+      const inN = parseInt(document.getElementById('cross-ans-n').value, 10);
+      const inD = parseInt(document.getElementById('cross-ans-d').value, 10);
+      const fb = document.getElementById('cross-fb');
+      fb.classList.remove('hidden');
+
+      if (inN === simN && inD === simD) {
+        playSFX('fanfare'); fireConfetti();
+        addXP(25, '交叉約分超能力解鎖！先瘦身再相乘超爽的吧！', 'happy');
+        unlockBadge(7);
+        fb.className = 'rounded-xl p-3 font-bold text-sm text-center bg-emerald-50 border-2 border-mint text-emerald-800 pop-in';
+        fb.innerHTML = `🎉 完美最簡答案！ <button onclick="crossIdx=(crossIdx+1)%crossQs.length;initCrossQ()" class="ml-2 btn-3d btn-mint px-4 py-1 rounded-lg text-xs">下一題 ➔</button>`;
+      } else if (inN * simD === inD * simN && inD > 0) {
+        playSFX('boop');
+        setMascot('算對了但「數字太胖了」！快用交叉約分或幫答案瘦身成最簡分數喔！', '還能再約分！', 'think');
+        fb.className = 'rounded-xl p-3 font-bold text-sm text-center bg-amber-50 border-2 border-gold text-amber-900 shake';
+        fb.textContent = '🤔 數字太胖了！還沒約成最簡分數喔，快幫它瘦身！';
+      } else {
+        playSFX('boop');
+        fb.className = 'rounded-xl p-3 font-bold text-sm text-center bg-rose-50 border-2 border-coral text-coral shake';
+        fb.textContent = '好像算錯囉～分子乘分子、分母乘分母再檢查看看！';
+      }
+    }
+
+    /* =========================================================================
+       關卡 4.3：🍕 披薩分人視覺化（除法概念 & 倒數揭秘）
+       ========================================================================= */
+    function initDivDemo() {
+      document.getElementById('div-demo-stage').innerHTML = `
+        <div class="flex justify-center gap-4">
+          <div class="w-28 h-28">${staticPizzaSVG(1, 1, '#FFB800')}</div>
+          <div class="w-28 h-28">${staticPizzaSVG(1, 1, '#FFB800')}</div>
+        </div>
+        <div class="font-black text-slate-700">2 個完整披薩，按「🔪 切開分發！」看看每人吃 1/2 個能分給幾人！</div>`;
+    }
+    function runDivDemoA() {
+      playSFX('whoosh');
+      setMascot('看！2 個披薩切成半片，總共可以分給 4 個人！所以 2 ÷ 1/2 = 4！', '包含除懂了！', 'happy');
+      document.getElementById('div-demo-stage').innerHTML = `
+        <div class="flex flex-wrap justify-center gap-4 pop-in">
+          ${[1,2,3,4].map(i => `
+            <div class="bg-white border-2 border-gold rounded-2xl p-3 flex flex-col items-center gap-1 shadow-sm">
+              <div class="text-2xl">😋</div>
+              <div class="w-16 h-16">${staticPizzaSVG(1, 2, '#FFB800')}</div>
+              <span class="text-xs font-black text-amber-700">第 ${i} 人</span>
+            </div>`).join('')}
+        </div>
+        <div class="text-lg font-black text-coral pop-in">2 ÷ ${fracHTML(1, 2, 'frac-md')} = 4（人）！</div>`;
+    }
+    function runDivDemoSame() {
+      playSFX('chime');
+      setMascot('同分母除法更簡單：3/4 裡面有 3 個 1/4，所以 3/4 ÷ 1/4 = 3！', '直接數有幾份', 'happy');
+      document.getElementById('div-demo-stage').innerHTML = `
+        <div class="max-w-md mx-auto h-12 pop-in">${barSVG(3, 4, '#3B82F6')}</div>
+        <div class="text-lg font-black text-sky pop-in">${fracHTML(3, 4, 'frac-md')} ÷ ${fracHTML(1, 4, 'frac-md')} = 3（直接數有 3 個 1/4！）</div>`;
+    }
+    function toggleDivSecret() {
+      playSFX('fanfare');
+      document.getElementById('div-secret-box').classList.toggle('hidden');
+      setMascot('喔～原來「除變乘＋倒數」不是亂規定的，跟通分後的結果一模一樣！', '恍然大悟！', 'happy');
+    }
+
+    /* =========================================================================
+       關卡 4.4：🤸 倒數翻轉工作台（3D 翻轉 + 防呆機制）
+       ========================================================================= */
+    const flipQs = [
+      { n1: 2, d1: 3, n2: 4, d2: 5 },
+      { n1: 3, d1: 4, n2: 1, d2: 2 },
+      { n1: 2, d1: 1, n2: 2, d2: 5, isWholeLeft: true },
+      { n1: 5, d1: 6, n2: 5, d2: 8 },
+      { n1: 4, d1: 7, n2: 2, d2: 3 },
+    ];
+    let flipIdx = 0, isFlipped = false;
+
+    function initFlipQ() {
+      const q = flipQs[flipIdx];
+      isFlipped = false;
+      document.getElementById('flip-idx').textContent = flipIdx + 1;
+      document.getElementById('flip-left-frac').innerHTML = q.isWholeLeft
+        ? `<div class="text-center"><span class="font-num font-black text-3xl">${q.n1}</span><div class="text-[11px] font-bold text-sky/70">(= ${q.n1}/1)</div></div>`
+        : fracHTML(q.n1, q.d1, 'frac-lg');
+      document.getElementById('flip-right-front').innerHTML = fracHTML(q.n2, q.d2, 'frac-lg');
+      document.getElementById('flip-right-back').innerHTML = fracHTML(q.d2, q.n2, 'frac-lg');
+
+      document.getElementById('flip-card-el').classList.remove('is-flipped');
+      const op = document.getElementById('flip-op-badge');
+      op.textContent = '÷';
+      op.className = 'w-12 h-12 rounded-full bg-coral text-white font-num font-black text-3xl flex items-center justify-center shadow-md transition-all duration-300';
+
+      document.getElementById('btn-do-flip').disabled = false;
+      document.getElementById('btn-do-flip').classList.remove('hidden');
+      document.getElementById('flip-step2').classList.add('hidden');
+      document.getElementById('flip-ans-n').value = '';
+      document.getElementById('flip-ans-d').value = '';
+      document.getElementById('flip-fb').classList.add('hidden');
+    }
+
+    function triggerFlipMagic() {
+      if (isFlipped) return;
+      isFlipped = true;
+      playSFX('whoosh');
+      document.getElementById('flip-card-el').classList.add('is-flipped');
+      const op = document.getElementById('flip-op-badge');
+      op.textContent = '×';
+      op.className = 'w-12 h-12 rounded-full bg-mint text-white font-num font-black text-3xl flex items-center justify-center shadow-md scale-110 transition-all duration-300';
+      document.getElementById('btn-do-flip').classList.add('hidden');
+      document.getElementById('flip-step2').classList.remove('hidden');
+      setMascot('咻～翻跟斗完成！除號變乘號、後面上下顛倒，現在直接相乘（記得約分）！', '倒數魔法！', 'happy');
+    }
+
+    function checkFlipAns() {
+      const q = flipQs[flipIdx];
+      // 正確答案：(n1/d1) * (d2/n2)
+      const rawN = q.n1 * q.d2, rawD = q.d1 * q.n2, g = gcd(rawN, rawD);
+      const simN = rawN / g, simD = rawD / g;
+
+      // 常見錯誤：翻錯第一個分數 -> (d1/n1) * (n2/d2)
+      const wrongN = q.d1 * q.n2, wrongD = q.n1 * q.d2;
+
+      const inN = parseInt(document.getElementById('flip-ans-n').value, 10);
+      const inD = parseInt(document.getElementById('flip-ans-d').value, 10) || 1;
+      const fb = document.getElementById('flip-fb');
+      fb.classList.remove('hidden');
+
+      if (inN === simN && inD === simD) {
+        playSFX('fanfare'); fireConfetti();
+        addXP(25, '倒數翻轉大師就是你！分數除法完全征服！', 'happy');
+        unlockBadge(8);
+        fb.className = 'rounded-xl p-3 font-bold text-sm bg-emerald-50 border-2 border-mint text-emerald-800 pop-in';
+        fb.innerHTML = `🎉 答對了！答案是 ${simD === 1 ? simN : fracHTML(simN, simD, 'frac-sm')} <button onclick="flipIdx=(flipIdx+1)%flipQs.length;initFlipQ()" class="ml-2 btn-3d btn-mint px-4 py-1 rounded-lg text-xs">下一題 ➔</button>`;
+      } else if (inN * simD === inD * simN && inD > 0) {
+        playSFX('boop');
+        setMascot('算對方向了，但答案還沒約成最簡分數喔，再幫它瘦身一下！', '記得約分', 'think');
+        fb.className = 'rounded-xl p-3 font-bold text-sm bg-amber-50 border-2 border-gold text-amber-900 shake';
+        fb.textContent = '🤔 還沒約成最簡分數喔！';
+      } else if (inN * wrongD === inD * wrongN && inD > 0) {
+        playSFX('boop');
+        setMascot('哈哈抓包！你把前面那個人翻倒啦！記得只翻「除號後面」那個人喔！', '翻錯人啦！', 'think');
+        fb.className = 'rounded-xl p-3 font-bold text-sm bg-rose-50 border-2 border-coral text-coral shake';
+        fb.textContent = '🚨 記得只翻「除號後面」那個人喔！第一個分數不要動！';
+      } else {
+        playSFX('boop');
+        fb.className = 'rounded-xl p-3 font-bold text-sm bg-rose-50 border-2 border-coral text-coral shake';
+        fb.textContent = `再算一次看看：${q.n1}/${q.d1} × ${q.d2}/${q.n2}（記得分子乘分子、分母乘分母並約分）`;
+      }
+    }
+
+    /* =========================================================================
+       關卡 5.1：綜合測驗競技場（基礎 6 題 / 全能 10 題）
+       ========================================================================= */
+    const quizBasic = [
+      { tag: '約分', q: `把 ${fracHTML(8, 12, 'frac-md')} 約成最簡分數：`, opts: ['2/3', '4/6', '1/2', '3/4'], ans: 0, hint: '8 和 12 同除以 4！' },
+      { tag: '通分', q: `${fracHTML(1, 3, 'frac-sm')} 和 ${fracHTML(1, 4, 'frac-sm')} 通分後變成？`, opts: ['4/12 和 3/12', '3/12 和 4/12', '1/12 和 1/12', '2/7 和 1/7'], ans: 0, hint: '共同分母 12，1/3=4/12，1/4=3/12！' },
+      { tag: '同分母', q: `${fracHTML(2, 9, 'frac-md')} + ${fracHTML(4, 9, 'frac-md')} = ?（最簡）`, opts: ['6/18', '2/3', '6/9', '1/3'], ans: 1, hint: '加起來變 6/9，記得同除以 3 約分！' },
+      { tag: '異分母', q: `${fracHTML(1, 2, 'frac-md')} + ${fracHTML(1, 4, 'frac-md')} = ?`, opts: ['2/6', '3/4', '2/4', '1/3'], ans: 1, hint: '把 1/2 通分成 2/4！' },
+      { tag: '切開 1', q: `1 − ${fracHTML(3, 8, 'frac-md')} = ?`, opts: ['5/8', '3/8', '4/8', '5/7'], ans: 0, hint: '把 1 切開成 8/8！' },
+      { tag: '🎂 蛋糕應用', visual: 'cake', q: `小明吃了一個蛋糕的 ${fracHTML(1, 4, 'frac-sm')}，小華吃了 ${fracHTML(1, 3, 'frac-sm')}，兩人共吃掉多少？`, opts: ['2/7', '7/12', '5/12', '1/2'], ans: 1, hint: '通分成 3/12 + 4/12！' },
+    ];
+
+    const quizPro = [
+      ...quizBasic.slice(0, 4),
+      { tag: '分數乘法', q: `${fracHTML(2, 3, 'frac-md')} × ${fracHTML(3, 5, 'frac-md')} = ?（最簡）`, opts: ['2/5', '6/15', '5/8', '3/5'], ans: 0, hint: '對角的 3 和 3 可以先交叉約分掉！' },
+      { tag: '交叉約分', q: `${fracHTML(4, 5, 'frac-md')} × ${fracHTML(5, 8, 'frac-md')} = ?（最簡）`, opts: ['20/40', '1/2', '2/4', '1/4'], ans: 1, hint: '5跟5約掉，4跟8約掉變1/2！' },
+      { tag: '分數除法', q: `${fracHTML(3, 4, 'frac-md')} ÷ ${fracHTML(1, 2, 'frac-md')} = ?`, opts: ['3/8', '3/2', '2/3', '1/2'], ans: 1, hint: '除變乘＋後面翻跟斗：3/4 × 2/1！' },
+      { tag: '📏 剪繩子', visual: 'rope', q: `一條繩子長 2 公尺，用掉 ${fracHTML(3, 5, 'frac-sm')} 公尺，還剩多少公尺？`, opts: ['1 又 2/5', '1 又 3/5', '2/5', '7/10'], ans: 0, hint: '把其中 1 公尺切開成 5/5！' },
+      { tag: '🧵 買布料', visual: 'fabric', q: `做一個提袋需要 ${fracHTML(2, 3, 'frac-sm')} 公尺布料，做 6 個提袋需要幾公尺？`, opts: ['4 公尺', '12/18 公尺', '3 公尺', '2 公尺'], ans: 0, hint: '2/3 × 6，3 和 6 先交叉約分！' },
+      { tag: '🧃 分裝果汁', visual: 'juice', q: `有 ${fracHTML(3, 2, 'frac-sm')} 公升果汁，每杯裝 ${fracHTML(1, 4, 'frac-sm')} 公升，最多可以裝滿幾杯？`, opts: ['6 杯', '3/8 杯', '4 杯', '8 杯'], ans: 0, hint: '3/2 ÷ 1/4 = 3/2 × 4/1 = 6 杯！' },
+    ];
+
+    let qMode = 'basic', q5Idx = 0;
+
+    function setQuizMode(m) {
+      playSFX('pop'); qMode = m; q5Idx = 0;
+      document.getElementById('qm-basic').className = m === 'basic' ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black bg-white text-mint shadow-sm' : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black text-slate-500';
+      document.getElementById('qm-pro').className = m === 'pro' ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black bg-white text-coral shadow-sm' : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-black text-slate-500';
+      renderQ5();
+    }
+
+    function renderQ5() {
+      const list = qMode === 'basic' ? quizBasic : quizPro;
+      const doneArr = qMode === 'basic' ? state.quizBasicDone : state.quizProDone;
+      const doneCount = doneArr.filter(Boolean).length;
+      document.getElementById('q5-score').textContent = doneCount;
+      document.getElementById('q5-total').textContent = list.length;
+      document.getElementById('q5-bar').style.width = `${(doneCount / list.length) * 100}%`;
+
+      const item = list[q5Idx];
+      let vis = '';
+      if (item.visual === 'cake') vis = `<div class="flex justify-center gap-3"><div class="w-20 h-20">${staticPizzaSVG(1,4,'#FF5A5F')}</div><span class="self-center font-black">+</span><div class="w-20 h-20">${staticPizzaSVG(1,3,'#3B82F6')}</div></div>`;
+      if (item.visual === 'juice') vis = `<div class="text-center text-3xl">🧃 ➔ 🥤🥤🥤？</div>`;
+      if (item.visual === 'fabric') vis = `<div class="text-center text-3xl">🧵 × 6 🛍️</div>`;
+      if (item.visual === 'rope') vis = `<div class="max-w-xs mx-auto h-6 flex gap-1"><div class="flex-1 bg-amber-400 rounded-l-md border-2 border-slate-800 text-[10px] font-black flex items-center justify-center">1m</div><div class="flex-1 flex"><div class="w-2/5 bg-amber-400 border-y-2 border-l-2 border-slate-800"></div><div class="w-3/5 bg-rose-200 border-2 border-dashed border-coral rounded-r-md text-[10px] font-black text-coral flex items-center justify-center">3/5</div></div></div>`;
+
+      document.getElementById('q5-stage').innerHTML = `
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 rounded-full bg-purple-100 text-magic font-black text-xs">第 ${q5Idx + 1} / ${list.length} 題・${item.tag}</span>
+          <button onclick="setMascot('${item.hint}', '阿分提示', 'think');playSFX('pop')" class="text-xs font-bold text-sky hover:underline">💡 阿分給提示</button>
+        </div>
+        <div class="text-lg sm:text-xl font-black text-slate-900 leading-relaxed">${item.q}</div>
+        ${vis}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${item.opts.map((o, i) => `<button onclick="checkQ5(${i})" class="btn-3d btn-white py-3 px-4 rounded-2xl font-bold text-base hover:bg-blue-50">${o}</button>`).join('')}
+        </div>
+        <div id="q5-fb" class="hidden rounded-xl p-3 font-bold text-sm text-center"></div>`;
+    }
+
+    function checkQ5(choice) {
+      const list = qMode === 'basic' ? quizBasic : quizPro;
+      const doneArr = qMode === 'basic' ? state.quizBasicDone : state.quizProDone;
+      const item = list[q5Idx], fb = document.getElementById('q5-fb');
+      fb.classList.remove('hidden');
+      if (choice === item.ans) {
+        playSFX('chime');
+        if (!doneArr[q5Idx]) { doneArr[q5Idx] = true; addXP(25, '太強啦！實戰題輕鬆拿下！', 'happy'); }
+        const doneCount = doneArr.filter(Boolean).length;
+        document.getElementById('q5-score').textContent = doneCount;
+        document.getElementById('q5-bar').style.width = `${(doneCount / list.length) * 100}%`;
+        if (doneCount === list.length) { fireConfetti(); playSFX('fanfare'); }
+        fb.className = 'rounded-xl p-3 font-bold text-sm text-center bg-emerald-50 border-2 border-mint text-emerald-800 pop-in';
+        fb.innerHTML = `🎉 答對了！ <button onclick="nextQ5()" class="ml-2 btn-3d btn-mint px-4 py-1 rounded-lg text-xs">${q5Idx < list.length - 1 ? '下一題 ➔' : '看我的 9 枚徽章 🏅'}</button>`;
+      } else {
+        playSFX('boop'); setMascot('沒關係再試一次！需要幫忙點「💡 阿分給提示」喔～', '再試一次', 'think');
+        fb.className = 'rounded-xl p-3 font-bold text-sm text-center bg-amber-50 border-2 border-gold text-amber-900 shake';
+        fb.textContent = '🤔 差一點點，換個選項試試！';
+      }
+    }
+    function nextQ5() {
+      const list = qMode === 'basic' ? quizBasic : quizPro;
+      if (q5Idx < list.length - 1) { q5Idx++; renderQ5(); } else { switchSub(5, 2); }
+    }
+
+    /* =========================================================================
+       關卡 5.2：9 枚技能徽章 & 下課 30 秒回顧戰報
+       ========================================================================= */
+    const badgeDefs = [
+      { icon: '🍕', name: '1. 認識分子分母' },
+      { icon: '⚖️', name: '2. 比大小高手' },
+      { icon: '📡', name: '3. 公因數雷達' },
+      { icon: '⚡', name: '4. 約分瘦身師' },
+      { icon: '🧩', name: '5. 通分對齊王' },
+      { icon: '🧱', name: '6. 異分母加減' },
+      { icon: '🔪', name: '7. 整數切塊手' },
+      { icon: '✂️', name: '8. 乘法疊圖/交叉約分王' },
+      { icon: '🤸', name: '9. 倒數翻轉大師' },
+    ];
+
+    function renderBadges() {
+      const count = state.badges.filter(Boolean).length;
+      document.getElementById('badge-count').textContent = `${count} / 9 枚`;
+      document.getElementById('badge-grid').innerHTML = badgeDefs.map((b, i) => `
+        <button onclick="toggleBadge(${i})" class="text-left rounded-2xl border-2 p-3.5 flex items-center gap-3 transition ${state.badges[i] ? 'bg-amber-50 border-gold shadow-sm' : 'bg-slate-50 border-slate-200 opacity-65 hover:opacity-100'}">
+          <span class="text-3xl ${state.badges[i] ? '' : 'grayscale'}">${b.icon}</span>
+          <div>
+            <div class="text-[11px] font-black ${state.badges[i] ? 'text-amber-700' : 'text-slate-400'}">${state.badges[i] ? '已解鎖 ✨' : '未解鎖'}</div>
+            <div class="font-bold text-sm text-slate-800">${b.name}</div>
+          </div>
+        </button>`).join('');
+    }
+    function toggleBadge(i) {
+      state.badges[i] = !state.badges[i];
+      playSFX(state.badges[i] ? 'chime' : 'pop');
+      if (state.badges[i]) fireConfetti();
+      saveState(); renderBadges();
+    }
+
+    const exitOpts = {
+      q1: ['切披薩看分數', '約分與通分', '分數加減法', '巧克力疊圖與交叉約分', '倒數翻轉除法'],
+      q2: ['找公因數約分', '異分母通分', '交叉約分', '除法倒數計算', '目前都很順！'],
+    };
+    const exitAns = { q1: '', q2: '', conf: 80 };
+    function renderExitTicket() {
+      ['q1', 'q2'].forEach(k => {
+        document.getElementById(`exit-${k}`).innerHTML = exitOpts[k].map(o => `
+          <button onclick="exitAns['${k}']='${o}';playSFX('pop');renderExitTicket()" class="btn-3d ${exitAns[k] === o ? 'btn-magic' : 'btn-white'} px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold">${o}</button>
+        `).join('');
+      });
+      if (exitAns.q1 && exitAns.q2) {
+        document.getElementById('exit-summary').classList.remove('hidden');
+        document.getElementById('exit-summary-body').innerHTML = `
+          <div>⭐ 今日累積經驗值：<b>${state.xp} XP</b>（解鎖 <b>${state.badges.filter(Boolean).length} / 9</b> 枚徽章）</div>
+          <div>💪 最有成就感：<b>${exitAns.q1}</b></div>
+          <div>🎯 下次想加強：<b>${exitAns.q2}</b></div>
+          <div>🔥 明天信心指數：<b>${exitAns.conf}%</b></div>`;
+      }
+    }
+    function updateExitConf(v) {
+      exitAns.conf = v;
+      const emoji = v >= 80 ? '😎' : v >= 50 ? '🙂' : '😅';
+      document.getElementById('exit-conf-val').textContent = `${v}% ${emoji}`;
+      renderExitTicket();
+    }
+
+    /* =========================================================================
+       👨‍🏫 老師檢視 Modal
+       ========================================================================= */
+    function openTeacherModal() {
+      document.getElementById('tm-xp').textContent = state.xp;
+      document.getElementById('tm-badges').textContent = `${state.badges.filter(Boolean).length}/9`;
+      document.getElementById('tm-quiz').textContent = `${state.quizProDone.filter(Boolean).length}/10`;
+      document.getElementById('tm-checklist').innerHTML = badgeDefs.map((b, i) => `
+        <label class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 hover:bg-slate-100 cursor-pointer text-sm font-bold text-slate-700">
+          <input type="checkbox" ${state.badges[i] ? 'checked' : ''} onchange="toggleBadge(${i});openTeacherModal()" class="w-4 h-4 accent-mint">
+          <span>${b.icon} ${b.name}</span>
+        </label>`).join('');
+      document.getElementById('teacher-modal').classList.remove('hidden');
+    }
+    function closeTeacherModal() { document.getElementById('teacher-modal').classList.add('hidden'); }
+    function resetAllProgress() {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState(); renderL1Pizza(); renderBadges(); renderQ5(); closeTeacherModal();
+      setMascot('進度已全部重設！準備好重新開始冒險了嗎？', '重新出發', 'normal');
+    }
+
+    /* =========================================================================
+       初始化全部關卡
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMascotSVG('normal');
+      updateHUD();
+      switchLevel(1);
+      [1, 2, 3, 4, 5].forEach(l => switchSub(l, 1));
+
+      renderL1Pizza(); renderCmp(); setEquivMult(1); renderEqQuiz();
+      initReduceQ(); renderCdQ();
+      renderSameQ(); renderDiffQ(); initWholeQ();
+      initMulGrid(); renderPizzaMultDemo(); initCrossQ(); initDivDemo(); initFlipQ();
+      renderQ5(); renderBadges(); renderExitTicket();
+    });
+  </script>
+</body>
+</html>
